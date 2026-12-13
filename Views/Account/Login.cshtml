@@ -34,7 +34,6 @@
                     }
                 </div>
                 <div class="profile-tip"><span class="profile-tip-icon">✓</span><span><strong>Accès selon votre fonction</strong><small>Les droits sont vérifiés à la connexion pour protéger les informations de la clinique.</small></span></div>
-                <button type="button" id="continueToLogin" class="btn btn-primary w-100 continue-button">Continuer <span aria-hidden="true">→</span></button>
             </div>
         </section>
 
@@ -84,9 +83,9 @@
             });
             roleInput.value = option.dataset.role;
             roleLabel.textContent = option.dataset.role;
+            showStep(true);
         }));
 
-        document.getElementById('continueToLogin').addEventListener('click', () => showStep(true));
         document.getElementById('backToProfile').addEventListener('click', () => showStep(false));
         if (@(loginStep ? "true" : "false")) document.getElementById('Email').focus();
     </script>

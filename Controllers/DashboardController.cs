@@ -14,16 +14,43 @@ public sealed class DashboardController(ClinicDbContext db) : Controller
             return RedirectToAction("Index", "AdminDashboard");
 
         var today = DateTime.Today;
+        var isDoctor = User.IsInRole(ClinicRoles.Doctor);
+        var isSecretary = User.IsInRole(ClinicRoles.Secretary);
+        var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        var doctorId = isDoctor && userId is not null
+            ? await db.StaffProfiles.Where(profile => profile.UserId == userId).Select(profile => profile.DoctorId).FirstOrDefaultAsync()
+            : null;
+
+        if (isDoctor && doctorId is null)
+        {
+            TempData["Error"] = "Aucun profil médecin n’est associé à ce compte. Contactez l’administrateur.";
+            return View("Doctor", new DashboardViewModel());
+        }
+
+        IQueryable<Appointment> appointmentQuery = db.Appointments.AsNoTracking();
+        if (doctorId.HasValue)
+            appointmentQuery = appointmentQuery.Where(appointment => appointment.DoctorId == doctorId.Value);
+
         var model = new DashboardViewModel
         {
             PatientCount = await db.Patients.CountAsync(),
             DoctorCount = await db.Doctors.CountAsync(d => d.IsActive),
-            TodayAppointmentCount = await db.Appointments.CountAsync(a => a.StartsAt >= today && a.StartsAt < today.AddDays(1)),
-            ConsultationCount = await db.Consultations.CountAsync(),
-            UpcomingAppointments = await db.Appointments.Include(a => a.Patient).Include(a => a.Doctor)
+            TodayAppointmentCount = await appointmentQuery.CountAsync(a => a.StartsAt >= today && a.StartsAt < today.AddDays(1) && a.Status != AppointmentStatus.Cancelled),
+            ConsultationCount = doctorId.HasValue
+                ? await db.Consultations.CountAsync(c => c.Appointment!.DoctorId == doctorId.Value)
+                : await db.Consultations.CountAsync(),
+            UpcomingAppointments = await appointmentQuery.Include(a => a.Patient).Include(a => a.Doctor).Include(a => a.Consultation)
                 .Where(a => a.StartsAt >= DateTime.Now && a.Status != AppointmentStatus.Cancelled && a.Status != AppointmentStatus.Missed)
-                .OrderBy(a => a.StartsAt).Take(6).ToListAsync()
+                .OrderBy(a => a.StartsAt).Take(8).ToListAsync(),
+            RecentPatients = isSecretary || User.IsInRole(ClinicRoles.MedicalAssistant)
+                ? await db.Patients.AsNoTracking().OrderByDescending(patient => patient.CreatedAtUtc).Take(6).ToListAsync()
+                : []
         };
-        return View(model);
+
+        if (isDoctor)
+            return View("Doctor", model);
+        if (isSecretary)
+            return View("Secretary", model);
+        return View("MedicalAssistant", model);
     }
 }

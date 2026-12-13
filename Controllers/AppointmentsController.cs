@@ -13,6 +13,14 @@ public sealed class AppointmentsController(ClinicDbContext db) : Controller
     public async Task<IActionResult> Index(DateTime? date)
     {
         IQueryable<Appointment> query = db.Appointments.AsNoTracking().Include(a => a.Patient).Include(a => a.Doctor);
+        if (User.IsInRole(ClinicRoles.Doctor))
+        {
+            var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            var doctorId = userId is null ? null : await db.StaffProfiles
+                .Where(profile => profile.UserId == userId).Select(profile => profile.DoctorId).FirstOrDefaultAsync();
+            if (doctorId is null) return Forbid();
+            query = query.Where(appointment => appointment.DoctorId == doctorId.Value);
+        }
         if (date.HasValue)
         {
             var day = date.Value.Date;
