@@ -70,7 +70,6 @@ app.Use(async (context, next) =>
 app.UseAuthorization();
 
 await IdentityInitializer.InitializeAsync(app.Services, app.Configuration);
-await DemoDataInitializer.SeedPatientsIfEmptyAsync(app.Services);
 
 app.MapControllerRoute(
     name: "default",
