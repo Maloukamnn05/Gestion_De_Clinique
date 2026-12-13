@@ -83,7 +83,7 @@ Les scripts, détails des tables et règles d’accès sont décrits dans [`Data
 ## Collaboration GitHub
 
 - Dépôt privé partagé avec les deux membres de l’équipe.
-- La branche principale est `master`. Les branches de travail sont réparties par fonctionnalité :
+- `master` contient la version stable. `develop` est la branche d’intégration ; les branches de travail partent de `develop` et sont réparties par fonctionnalité :
 
   | Branche | Responsable | Périmètre |
   |---|---|---|
@@ -99,6 +99,6 @@ Les scripts, détails des tables et règles d’accès sont décrits dans [`Data
   | `tableau-bord-notifications-soumia` | Elorf Soumia | Tableau de bord, notifications et retours visuels (`Views/Dashboard/`, `ViewComponents/`). |
   | `documentation-soumia` | Elorf Soumia | README, cahier des charges, procédure d’installation et préparation de la démonstration. |
 
-- Ces branches partent toutes du même état fonctionnel actuel : les modules existants sont déjà présents dans le projet et ne sont pas dupliqués ni retirés de `master`. Chaque membre poursuit les corrections et améliorations du périmètre indiqué sur sa branche, puis ouvre une pull request vers `master`.
+- Le projet fonctionnel actuel sert de socle commun : les modules existants restent présents dans chaque branche de travail, afin que l’application reste lançable. Chaque membre modifie uniquement le périmètre indiqué, puis ouvre une pull request vers `develop`. Après intégration et vérification du projet, ouvrir une pull request de `develop` vers `master` pour la remise stable.
 - Ne pas committer de mots de passe, de clés, de paramètres personnels, de fichiers `bin/` ou `obj/`.
 - Décrire dans chaque pull request les écrans ou règles concernés et le mode de vérification.
