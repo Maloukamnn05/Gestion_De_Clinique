@@ -1,16 +1,24 @@
-# Les modifications de ces fichiers sont proposées à la revue de Malak.
+# Manni Malak — serveur, règles métier, Identity et base de données
+/Gestion_De_Clinique.slnx @Maloukamnn05
+/Gestion_De_Clinique.csproj @Maloukamnn05
+/.gitattributes @Maloukamnn05
+/.gitignore @Maloukamnn05
 /Program.cs @Maloukamnn05
-/Controllers/AccountController.cs @Maloukamnn05
-/Controllers/UsersController.cs @Maloukamnn05
-/Controllers/PersonnelController.cs @Maloukamnn05
-/Controllers/AttendanceController.cs @Maloukamnn05
+/appsettings.json @Maloukamnn05
+/appsettings.Development.json @Maloukamnn05
+/Properties/ @Maloukamnn05
+/Controllers/ @Maloukamnn05
 /Data/ @Maloukamnn05
-/Models/StaffProfile.cs @Maloukamnn05
-/Models/AttendanceRecord.cs @Maloukamnn05
-/ViewModels/PersonnelViewModels.cs @Maloukamnn05
+/Models/ @Maloukamnn05
+/ViewModels/ @Maloukamnn05
+/Database/ @Maloukamnn05
 
-# Les vues, styles et notifications sont proposés à la revue de Soumia.
+# Elorf Soumia — vues, interface, navigation et documentation
 /Views/ @soumiaelorf24-netizen
-/wwwroot/css/ @soumiaelorf24-netizen
-/wwwroot/js/ @soumiaelorf24-netizen
 /ViewComponents/ @soumiaelorf24-netizen
+/wwwroot/ @soumiaelorf24-netizen
+/README.md @soumiaelorf24-netizen
+/Cahier_des_charges_Gestion_de_Clinique.docx @soumiaelorf24-netizen
+/create_spec.py @soumiaelorf24-netizen
+/emsi_signature.png @soumiaelorf24-netizen
+/tmp/ @Maloukamnn05
