@@ -83,6 +83,22 @@ Les scripts, détails des tables et règles d’accès sont décrits dans [`Data
 ## Collaboration GitHub
 
 - Dépôt privé partagé avec les deux membres de l’équipe.
-- Une branche par fonctionnalité ou correction, puis une pull request vers `master` (branche principale actuelle).
+- La branche principale est `master`. Les branches de travail sont réparties par fonctionnalité :
+
+  | Branche | Responsable | Périmètre |
+  |---|---|---|
+  | `base-donnees-malak` | Manni Malak | Schéma SQL, relations, scripts de création et configuration de la base (travail déjà réalisé). |
+  | `authentification-malak` | Manni Malak | Connexion, changement obligatoire du mot de passe, verrouillage et règles d’accès par rôle (`AccountController`, `Program.cs`, `Data/`). |
+  | `gestion-comptes-malak` | Manni Malak | Création et administration des comptes, rôles, premiers accès et comptes désactivés (`UsersController`, `Views/Users/`). |
+  | `gestion-personnel-malak` | Manni Malak | Profils du personnel, contrats, dates d’entrée et spécialités (`PersonnelController`, `Models/StaffProfile.cs`). |
+  | `pointage-malak` | Manni Malak | Présences, retards, absences, congés et heures d’arrivée/de départ (`AttendanceController`, `Models/AttendanceRecord.cs`). |
+  | `interface-soumia` | Elorf Soumia | Palette, identité visuelle, responsive et cohérence des vues (`wwwroot/css/`, vues partagées). |
+  | `navigation-par-role-soumia` | Elorf Soumia | Barre latérale, navigation et accès visibles selon le rôle (`Views/Shared/`). |
+  | `patients-rendez-vous-soumia` | Elorf Soumia | Parcours et écrans de gestion des patients et rendez-vous (`Views/Patients/`, `Views/Appointments/`). |
+  | `dossiers-medicaux-soumia` | Elorf Soumia | Parcours de consultation des dossiers médicaux (`Views/MedicalRecords/`, `Views/Consultations/`). |
+  | `tableau-bord-notifications-soumia` | Elorf Soumia | Tableau de bord, notifications et retours visuels (`Views/Dashboard/`, `ViewComponents/`). |
+  | `documentation-soumia` | Elorf Soumia | README, cahier des charges, procédure d’installation et préparation de la démonstration. |
+
+- Ces branches partent toutes du même état fonctionnel actuel : les modules existants sont déjà présents dans le projet et ne sont pas dupliqués ni retirés de `master`. Chaque membre poursuit les corrections et améliorations du périmètre indiqué sur sa branche, puis ouvre une pull request vers `master`.
 - Ne pas committer de mots de passe, de clés, de paramètres personnels, de fichiers `bin/` ou `obj/`.
 - Décrire dans chaque pull request les écrans ou règles concernés et le mode de vérification.
