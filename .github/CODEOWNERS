@@ -1,0 +1,16 @@
+# Les modifications de ces fichiers sont proposées à la revue de Malak.
+/Program.cs @Maloukamnn05
+/Controllers/AccountController.cs @Maloukamnn05
+/Controllers/UsersController.cs @Maloukamnn05
+/Controllers/PersonnelController.cs @Maloukamnn05
+/Controllers/AttendanceController.cs @Maloukamnn05
+/Data/ @Maloukamnn05
+/Models/StaffProfile.cs @Maloukamnn05
+/Models/AttendanceRecord.cs @Maloukamnn05
+/ViewModels/PersonnelViewModels.cs @Maloukamnn05
+
+# Les vues, styles et notifications sont proposés à la revue de Soumia.
+/Views/ @soumiaelorf24-netizen
+/wwwroot/css/ @soumiaelorf24-netizen
+/wwwroot/js/ @soumiaelorf24-netizen
+/ViewComponents/ @soumiaelorf24-netizen

@@ -99,6 +99,6 @@ Les scripts, détails des tables et règles d’accès sont décrits dans [`Data
   | `tableau-bord-notifications-soumia` | Elorf Soumia | Tableau de bord, notifications et retours visuels (`Views/Dashboard/`, `ViewComponents/`). |
   | `documentation-soumia` | Elorf Soumia | README, cahier des charges, procédure d’installation et préparation de la démonstration. |
 
-- Le projet fonctionnel actuel sert de socle commun : les modules existants restent présents dans chaque branche de travail, afin que l’application reste lançable. Chaque membre modifie uniquement le périmètre indiqué, puis ouvre une pull request vers `develop`. Après intégration et vérification du projet, ouvrir une pull request de `develop` vers `master` pour la remise stable.
+- Le projet fonctionnel actuel sert de socle commun : les modules existants restent présents dans chaque branche de travail, afin que l’application reste lançable. Chaque membre modifie uniquement le périmètre indiqué, puis ouvre une pull request vers `develop`. Le fichier [`.github/CODEOWNERS`](.github/CODEOWNERS) associe les chemins aux comptes GitHub et demande leur revue lorsque ces fichiers sont modifiés. Après intégration et vérification du projet, ouvrir une pull request de `develop` vers `master` pour la remise stable.
 - Ne pas committer de mots de passe, de clés, de paramètres personnels, de fichiers `bin/` ou `obj/`.
 - Décrire dans chaque pull request les écrans ou règles concernés et le mode de vérification.
