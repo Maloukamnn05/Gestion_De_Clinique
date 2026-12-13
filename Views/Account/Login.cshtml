@@ -1,0 +1,93 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Connexion";
+    var loginStep = ViewData["LoginStep"] is true;
+}
+<div class="login-wrap login-step-wrap">
+    <section class="login-aside">
+        <a class="login-brand text-decoration-none text-white" asp-controller="Home" asp-action="Index">
+            <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M16 8h-4a4 4 0 0 0-4 4v4m24-8h4a4 4 0 0 1 4 4v4M8 32v4a4 4 0 0 0 4 4h4m24-8v4a4 4 0 0 1-4 4h-4"/><path d="M24 15v18m-9-9h18"/></svg></span>
+            <span><strong>Clinique EMSI</strong><small class="d-block text-white-50">Gestion des soins</small></span>
+        </a>
+        <div class="login-copy">
+            <div class="eyebrow">ESPACE DE GESTION</div>
+            <h1>Une clinique mieux organisée, au quotidien.</h1>
+            <p>Un espace clair et sécurisé pour accompagner les équipes, organiser les rendez-vous et assurer le suivi des dossiers médicaux.</p>
+        </div>
+        <div class="login-foot">Projet académique EMSI <span class="px-2">·</span> Classe 4IIR-19</div>
+    </section>
+
+    <main class="login-stage-area">
+        <section class="step-stage profile-step @(loginStep ? "" : "active")" id="profileStep" aria-labelledby="profile-title" aria-hidden="@(loginStep ? "true" : "false")">
+            <div class="step-progress"><span class="step-count">ÉTAPE 1 SUR 2</span><span class="step-track"><i></i></span><span class="step-name">Choix du profil</span></div>
+            <div class="profile-card">
+                <div class="eyebrow">CHOIX DU PROFIL</div>
+                <h2 id="profile-title">Sélectionnez votre profil</h2>
+                <p class="profile-intro">Choisissez le rôle associé à votre compte avant de vous connecter.</p>
+                <div class="profile-label">Profils disponibles</div>
+                <div class="profile-options" role="radiogroup" aria-label="Profil utilisateur">
+                    @foreach (var profile in new[] { (ClinicRoleOptions.Administrator, "♙", "Administration"), (ClinicRoleOptions.Secretary, "▤", "Secrétariat / Accueil"), (ClinicRoleOptions.Doctor, "✚", "Médecin"), (ClinicRoleOptions.MedicalAssistant, "✚", "Assistant(e) médical(e)") })
+                    {
+                        <button type="button" class="profile-option @(Model.SelectedRole == profile.Item1 ? "selected" : "")" role="radio" aria-checked="@(Model.SelectedRole == profile.Item1 ? "true" : "false")" data-role="@profile.Item1">
+                            <span class="profile-icon" aria-hidden="true">@profile.Item2</span><strong>@profile.Item1</strong><small>@profile.Item3</small>
+                        </button>
+                    }
+                </div>
+                <div class="profile-tip"><span class="profile-tip-icon">✓</span><span><strong>Accès selon votre fonction</strong><small>Les droits sont vérifiés à la connexion pour protéger les informations de la clinique.</small></span></div>
+                <button type="button" id="continueToLogin" class="btn btn-primary w-100 continue-button">Continuer <span aria-hidden="true">→</span></button>
+            </div>
+        </section>
+
+        <section class="step-stage login-step @(loginStep ? "active" : "")" id="loginStep" aria-labelledby="login-title" aria-hidden="@(loginStep ? "false" : "true")">
+            <div class="step-progress"><span class="step-count">ÉTAPE 2 SUR 2</span><span class="step-track"><i></i></span><span class="step-name">Connexion</span></div>
+            <div class="login-card">
+                <div class="eyebrow">CONNEXION</div>
+                <h2 id="login-title">Connexion à votre espace</h2>
+                <p>Utilisez les identifiants qui vous ont été attribués.</p>
+                <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" id="loginForm">
+                    <div asp-validation-summary="ModelOnly" class="validation-summary-errors mb-3"></div>
+                    <input asp-for="SelectedRole" type="hidden" id="SelectedRole" />
+                    <div class="selected-profile"><span aria-hidden="true">♙</span> Profil sélectionné : <strong id="selectedRoleLabel">@Model.SelectedRole</strong></div>
+                    <div class="mb-3 login-field"><label asp-for="Email" class="form-label">Identifiant / Email</label><span class="field-icon" aria-hidden="true">♙</span><input asp-for="Email" class="form-control" autocomplete="username" placeholder="nom@clinique.ma" /></div>
+                    <div class="mb-3 login-field"><label asp-for="Password" class="form-label">Mot de passe</label><span class="field-icon" aria-hidden="true">▣</span><input asp-for="Password" class="form-control" autocomplete="current-password" placeholder="Votre mot de passe" /></div>
+                    <div class="login-options"><div class="form-check"><input asp-for="RememberMe" class="form-check-input" /><label asp-for="RememberMe" class="form-check-label">Se souvenir de moi</label></div><span>Mot de passe oublié ? <strong>Contactez l’administrateur</strong></span></div>
+                    <button type="submit" class="btn btn-primary w-100 login-submit">Se connecter <span aria-hidden="true">→</span></button>
+                </form>
+                <button type="button" class="back-to-profile" id="backToProfile">← Retour au choix du profil</button>
+                <div class="login-security"><span class="secure-dot"></span> Accès réservé au personnel autorisé</div>
+            </div>
+        </section>
+    </main>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const profileStep = document.getElementById('profileStep');
+        const loginStep = document.getElementById('loginStep');
+        const roleInput = document.getElementById('SelectedRole');
+        const roleLabel = document.getElementById('selectedRoleLabel');
+
+        function showStep(showLogin) {
+            profileStep.classList.toggle('active', !showLogin);
+            loginStep.classList.toggle('active', showLogin);
+            profileStep.setAttribute('aria-hidden', showLogin ? 'true' : 'false');
+            loginStep.setAttribute('aria-hidden', showLogin ? 'false' : 'true');
+            if (showLogin) document.getElementById('Email').focus();
+            else document.querySelector('.profile-option.selected')?.focus();
+        }
+
+        document.querySelectorAll('.profile-option').forEach(option => option.addEventListener('click', () => {
+            document.querySelectorAll('.profile-option').forEach(item => {
+                const selected = item === option;
+                item.classList.toggle('selected', selected);
+                item.setAttribute('aria-checked', selected ? 'true' : 'false');
+            });
+            roleInput.value = option.dataset.role;
+            roleLabel.textContent = option.dataset.role;
+        }));
+
+        document.getElementById('continueToLogin').addEventListener('click', () => showStep(true));
+        document.getElementById('backToProfile').addEventListener('click', () => showStep(false));
+        if (@(loginStep ? "true" : "false")) document.getElementById('Email').focus();
+    </script>
+}

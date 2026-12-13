@@ -1,0 +1,15 @@
+@model AttendanceRegisterViewModel
+@{ ViewData["Title"] = "Enregistrer un pointage"; }
+<div class="page-heading"><div><div class="eyebrow">SUIVI DU PERSONNEL</div><h1>Enregistrer un pointage</h1><p>Saisissez la présence d’un membre du personnel pour une date donnée.</p></div><a asp-action="Index" asp-route-date="@Model.AttendanceDate.ToString("yyyy-MM-dd")" class="btn btn-outline-secondary">Retour au pointage</a></div>
+<section class="panel form-panel personnel-form-panel"><form asp-action="Register" method="post"><div asp-validation-summary="ModelOnly" class="mb-3"></div>
+    <div class="row g-3">
+        <div class="col-md-6"><label asp-for="StaffProfileId" class="form-label">Membre du personnel</label><select asp-for="StaffProfileId" asp-items="(IEnumerable<SelectListItem>)ViewBag.Staff" class="form-select"><option value="">Choisir un membre</option></select><span asp-validation-for="StaffProfileId"></span></div>
+        <div class="col-md-6"><label asp-for="AttendanceDate" class="form-label">Date</label><input asp-for="AttendanceDate" type="date" class="form-control"/><span asp-validation-for="AttendanceDate"></span></div>
+        <div class="col-md-4"><label asp-for="Status" class="form-label">Statut</label><select asp-for="Status" class="form-select"><option value="Present">Présent</option><option value="Late">En retard</option><option value="Absent">Absent</option><option value="Leave">En congé</option></select></div>
+        <div class="col-md-4"><label asp-for="CheckIn" class="form-label">Heure d’arrivée</label><input asp-for="CheckIn" type="time" class="form-control"/><span asp-validation-for="CheckIn"></span></div>
+        <div class="col-md-4"><label asp-for="CheckOut" class="form-label">Heure de départ</label><input asp-for="CheckOut" type="time" class="form-control"/><span asp-validation-for="CheckOut"></span></div>
+        <div class="col-12"><label asp-for="Note" class="form-label">Note (facultative)</label><input asp-for="Note" class="form-control" placeholder="Motif d’absence, retard, précision…"/><span asp-validation-for="Note"></span></div>
+    </div>
+    <div class="d-flex gap-2 mt-4"><button type="submit" class="btn btn-primary">Enregistrer le pointage</button><a asp-action="Index" class="btn btn-outline-secondary">Annuler</a></div>
+</form></section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,75 @@
+@{
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var title = ViewData["Title"]?.ToString() ?? "Clinique";
+    var displayName = User.FindFirst("DisplayName")?.Value ?? User.Identity?.Name ?? "Utilisateur";
+    var displayInitial = string.IsNullOrWhiteSpace(displayName) ? "U" : displayName.Trim()[..1].ToUpperInvariant();
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#102a36" />
+    <title>@title | Clinique EMSI</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+</head>
+<body class="@(signedIn ? "app-body" : "auth-body")">
+@if (signedIn)
+{
+    <div class="app-frame">
+        <aside class="sidebar d-none d-lg-flex flex-column">
+            <a class="brand-lockup" asp-controller="Dashboard" asp-action="Index">
+                <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M16 8h-4a4 4 0 0 0-4 4v4m24-8h4a4 4 0 0 1 4 4v4M8 32v4a4 4 0 0 0 4 4h4m24-8v4a4 4 0 0 1-4 4h-4"/><path d="M24 15v18m-9-9h18"/></svg></span>
+                <span><strong>Clinique EMSI</strong><small>Gestion des soins</small></span>
+            </a>
+            <div class="sidebar-label">ESPACE DE TRAVAIL</div>
+            <partial name="_NavigationLinks" />
+            <div class="sidebar-bottom">
+                <div class="secure-note"><span class="secure-dot"></span><span>Session sécurisée<br /><small>Connexion active</small></span></div>
+                <div class="sidebar-school">EMSI <span>·</span> 4IIR-19</div>
+            </div>
+        </aside>
+        <div class="offcanvas offcanvas-start mobile-nav d-lg-none" tabindex="-1" id="mobileNavigation" aria-labelledby="mobileNavigationLabel">
+            <div class="offcanvas-header"><a class="brand-lockup" asp-controller="Dashboard" asp-action="Index"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M16 8h-4a4 4 0 0 0-4 4v4m24-8h4a4 4 0 0 1 4 4v4M8 32v4a4 4 0 0 0 4 4h4m24-8v4a4 4 0 0 1-4 4h-4"/><path d="M24 15v18m-9-9h18"/></svg></span><span><strong>Clinique EMSI</strong><small>Gestion des soins</small></span></a><button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fermer"></button></div>
+            <div class="offcanvas-body"><partial name="_NavigationLinks" /></div>
+        </div>
+        <main class="main-area">
+            <header class="topbar">
+                <div class="d-flex align-items-center gap-3">
+                    <button class="btn mobile-menu-button d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileNavigation" aria-label="Ouvrir le menu">☰</button>
+                    <div><span class="topbar-kicker">ESPACE CLINIQUE</span><span class="topbar-page">@title</span></div>
+                </div>
+                <div class="topbar-user">
+                    @await Component.InvokeAsync("Notifications")
+                    <div class="dropdown account-dropdown">
+                        <button class="user-avatar" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Ouvrir le profil de @displayName">@displayInitial</button>
+                        <div class="dropdown-menu dropdown-menu-end account-menu">
+                            <div class="account-menu-profile"><span class="account-menu-avatar">@displayInitial</span><span><strong>@displayName</strong><small>@User.Identity?.Name</small></span></div>
+                            <div class="account-role-line">@string.Join(" · ", User.FindAll(System.Security.Claims.ClaimTypes.Role).Select(c => c.Value))</div>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword"><span>⌑</span> Modifier mon mot de passe</a>
+                            <form asp-controller="Account" asp-action="Logout" method="post"><button class="dropdown-item account-signout" type="submit"><span>↪</span> Se déconnecter</button></form>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <div class="page-content">
+                @if (TempData["Success"] is string success) { <div class="alert alert-success app-alert" role="alert">@success</div> }
+                @if (TempData["Error"] is string error) { <div class="alert alert-danger app-alert" role="alert">@error</div> }
+                @RenderBody()
+            </div>
+            <footer class="app-footer">EMSI 4IIR-19 <span>•</span> Application de gestion de clinique <span>•</span> Démonstration académique</footer>
+        </main>
+    </div>
+}
+else
+{
+    @RenderBody()
+}
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

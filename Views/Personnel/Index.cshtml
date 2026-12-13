@@ -1,0 +1,12 @@
+@model IReadOnlyList<PersonnelListItem>
+@{ ViewData["Title"] = "Fiches du personnel"; }
+<div class="page-heading"><div><div class="eyebrow">RESSOURCES HUMAINES</div><h1>Fiches du personnel</h1><p>Coordonnées professionnelles, rôle, ancienneté, contrat et spécialité médicale.</p></div><a asp-controller="Users" asp-action="Create" class="btn btn-primary">＋ Ajouter un membre</a></div>
+<section class="panel"><div class="list-toolbar"><div><h2 class="panel-title">Personnel de la clinique</h2><div class="panel-subtitle">@Model.Count membre(s) dans la liste</div></div>
+    <form class="search-form" method="get"><input name="search" value="@ViewData["Search"]" class="form-control" placeholder="Nom ou e-mail"/><select name="role" class="form-select"><option value="">Tous les rôles</option>@foreach (var item in (IEnumerable<string>)ViewBag.StaffRoles) { <option value="@item" selected="@(ViewData["SelectedRole"]?.ToString() == item)">@item</option> }</select><button class="btn btn-outline-secondary" type="submit">Filtrer</button></form>
+</div>
+    @if (Model.Count == 0) { <div class="empty-state">Aucune fiche de personnel ne correspond au filtre.</div> }
+    else { <div class="table-responsive"><table class="table soft-table staff-table"><thead><tr><th>Membre du personnel</th><th>Fonction</th><th>Spécialité</th><th>Date d’entrée</th><th>Contrat</th><th>État</th><th></th></tr></thead><tbody>
+        @foreach (var staff in Model) { <tr><td><span class="primary-text">@staff.FirstName @staff.LastName</span><span class="secondary-text">@staff.Email</span></td><td><span class="role-chip">@staff.Role</span></td><td>@(staff.Specialty ?? "—")</td><td>@staff.JoinedAt.ToString("dd/MM/yyyy")</td><td><span class="contract-pill">@staff.ContractType</span></td><td><span class="status-pill @(staff.IsActive ? "status-confirmed" : "status-cancelled")">@(staff.IsActive ? "Actif" : "Inactif")</span></td><td class="text-end"><a asp-action="Edit" asp-route-id="@staff.Id" class="btn btn-sm btn-outline-secondary">Modifier</a></td></tr> }
+    </tbody></table></div> }
+    <div class="privacy-note mt-3"><strong>Données de démonstration</strong><span>Les fiches initiales du projet sont fictives. Remplacez-les par les informations réelles du personnel avant un usage opérationnel.</span></div>
+</section>

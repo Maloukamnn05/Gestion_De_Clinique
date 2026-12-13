@@ -1,0 +1,20 @@
+@model NotificationSummary
+<div class="dropdown notification-dropdown">
+    <button class="btn notification-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+        <svg class="notification-bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
+        @if (Model.Count > 0) { <span class="notification-count">@(Model.Count > 9 ? "9+" : Model.Count)</span> }
+    </button>
+    <div class="dropdown-menu dropdown-menu-end notification-menu">
+        <div class="notification-menu-head"><strong>Notifications</strong><span>@Model.Count</span></div>
+        @if (Model.Count == 0)
+        {
+            <div class="notification-empty"><span>✓</span><div><strong>Tout est à jour</strong><small>@Model.Message</small></div></div>
+        }
+        else
+        {
+            <a class="notification-item" asp-controller="@Model.Controller" asp-action="@Model.Action">
+                <span class="notification-item-icon">●</span><span><strong>@Model.Title</strong><small>@Model.Message</small></span><b>→</b>
+            </a>
+        }
+    </div>
+</div>

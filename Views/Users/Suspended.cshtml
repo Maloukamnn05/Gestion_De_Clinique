@@ -1,0 +1,7 @@
+@model IReadOnlyList<UserListItem>
+@{ ViewData["Title"] = "Comptes désactivés"; }
+<div class="page-heading"><div><div class="eyebrow">SÉCURITÉ DES ACCÈS</div><h1>Comptes désactivés</h1><p>Consultez les comptes suspendus et réactivez un accès lorsque cela est nécessaire.</p></div><a asp-action="Index" class="btn btn-outline-secondary">Tous les comptes</a></div>
+<section class="panel"><div class="panel-heading-row"><div><h2 class="panel-title">Accès suspendus</h2><div class="panel-subtitle">@Model.Count compte(s) désactivé(s)</div></div></div>
+    @if (Model.Count == 0) { <div class="empty-state">Aucun compte n’est actuellement désactivé.</div> }
+    else { <div class="table-responsive mt-3"><table class="table soft-table"><thead><tr><th>Employé</th><th>E-mail</th><th>Rôle(s)</th><th>État</th><th></th></tr></thead><tbody>@foreach (var item in Model) { <tr><td><span class="primary-text">@item.DisplayName</span></td><td>@item.Email</td><td>@foreach (var role in item.Roles) { <span class="role-chip">@role</span> }</td><td><span class="status-pill status-cancelled">Désactivé</span></td><td class="text-end">@if (item.Id != User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value) { <form asp-action="ToggleLock" asp-route-id="@item.Id" method="post"><button class="btn btn-sm btn-outline-primary" type="submit">Réactiver le compte</button></form> }</td></tr> }</tbody></table></div> }
+</section>

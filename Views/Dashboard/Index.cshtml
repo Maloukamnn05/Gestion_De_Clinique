@@ -1,0 +1,27 @@
+@model DashboardViewModel
+@{ ViewData["Title"] = "Vue d’ensemble"; }
+<div class="page-heading">
+    <div><div class="eyebrow">TABLEAU DE BORD</div><h1>Bonjour, @(User.FindFirst("DisplayName")?.Value ?? User.Identity?.Name)</h1><p>Voici l’activité de la clinique et les prochains rendez-vous.</p></div>
+    @if (User.IsInRole(ClinicRoles.Secretary)) { <a asp-controller="Appointments" asp-action="Create" class="btn btn-primary">＋ Nouveau rendez-vous</a> }
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="d-flex justify-content-between align-items-center"><span class="stat-label">Patients enregistrés</span><span class="stat-symbol">◎</span></div><div class="stat-value">@Model.PatientCount</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="d-flex justify-content-between align-items-center"><span class="stat-label">Médecins actifs</span><span class="stat-symbol blue">✚</span></div><div class="stat-value">@Model.DoctorCount</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="d-flex justify-content-between align-items-center"><span class="stat-label">Rendez-vous aujourd’hui</span><span class="stat-symbol gold">▦</span></div><div class="stat-value">@Model.TodayAppointmentCount</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="d-flex justify-content-between align-items-center"><span class="stat-label">Consultations enregistrées</span><span class="stat-symbol rose">▤</span></div><div class="stat-value">@Model.ConsultationCount</div></div></div>
+</div>
+<div class="row g-3">
+    <div class="col-12 col-xl-8"><section class="panel h-100"><div class="d-flex justify-content-between align-items-start mb-3"><div><h2 class="panel-title">Prochains rendez-vous</h2><div class="panel-subtitle">Les rendez-vous à venir, par ordre chronologique</div></div><a asp-controller="Appointments" asp-action="Index" class="btn btn-sm btn-outline-secondary">Tout afficher</a></div>
+        @if (Model.UpcomingAppointments.Count == 0) { <div class="empty-state">Aucun rendez-vous à venir pour le moment.</div> }
+        else { <div class="table-responsive"><table class="table soft-table"><thead><tr><th>Patient</th><th>Médecin</th><th>Date et heure</th><th>Statut</th></tr></thead><tbody>@foreach (var item in Model.UpcomingAppointments) { <tr><td><span class="primary-text">@item.Patient?.FirstName @item.Patient?.LastName</span><span class="secondary-text">@item.Reason</span></td><td>Dr @item.Doctor?.FirstName @item.Doctor?.LastName</td><td>@item.StartsAt.ToString("dd/MM/yyyy · HH:mm")</td><td><span class="status-pill status-@item.Status.ToString().ToLowerInvariant()">@ClinicText.AppointmentStatusLabel(item.Status)</span></td></tr> }</tbody></table></div> }
+    </section></div>
+    <div class="col-12 col-xl-4"><section class="panel h-100"><h2 class="panel-title">Accès rapide</h2><div class="panel-subtitle mb-3">Les actions les plus utilisées</div>
+        <div class="d-grid gap-2">
+            @if (User.IsInRole(ClinicRoles.Secretary)) { <a asp-controller="Patients" asp-action="Create" class="quick-link"><span class="stat-symbol">◎</span><span><strong>Ajouter un patient</strong><small>Créer un dossier administratif</small></span><b>→</b></a><a asp-controller="Appointments" asp-action="Create" class="quick-link"><span class="stat-symbol gold">▦</span><span><strong>Planifier un rendez-vous</strong><small>Choisir patient, médecin et créneau</small></span><b>→</b></a> }
+            <a asp-controller="MedicalRecords" asp-action="Index" class="quick-link"><span class="stat-symbol blue">▤</span><span><strong>Consulter les dossiers</strong><small>Accès selon votre rôle</small></span><b>→</b></a>
+        </div>
+        <div class="privacy-note mt-4"><strong>Données protégées</strong><span>Les comptes et rôles contrôlent l’accès aux informations médicales. Utilisez uniquement des données fictives pour cette démonstration.</span></div>
+    </section></div>
+</div>
+
+

@@ -1,0 +1,18 @@
+@model StaffProfileEditViewModel
+@{ ViewData["Title"] = "Modifier une fiche du personnel"; }
+<div class="page-heading"><div><div class="eyebrow">RESSOURCES HUMAINES</div><h1>Modifier la fiche</h1><p>Mettez à jour les informations professionnelles de @Model.FirstName @Model.LastName.</p></div><a asp-action="Index" class="btn btn-outline-secondary">Retour au personnel</a></div>
+<section class="panel form-panel personnel-form-panel"><form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+    <div asp-validation-summary="ModelOnly" class="mb-3"></div><input asp-for="Id" type="hidden"/>
+    <div class="row g-3">
+        <div class="col-md-6"><label asp-for="FirstName" class="form-label">Prénom</label><input asp-for="FirstName" class="form-control"/><span asp-validation-for="FirstName"></span></div>
+        <div class="col-md-6"><label asp-for="LastName" class="form-label">Nom</label><input asp-for="LastName" class="form-control"/><span asp-validation-for="LastName"></span></div>
+        <div class="col-md-6"><label asp-for="Email" class="form-label">E-mail</label><input asp-for="Email" class="form-control" readonly/></div>
+        <div class="col-md-6"><label asp-for="Role" class="form-label">Fonction</label><input asp-for="Role" class="form-control" readonly/><div class="form-text">Pour préserver les droits d’accès, le rôle se modifie dans la gestion des comptes.</div></div>
+        <div class="col-md-4"><label asp-for="JoinedAt" class="form-label">Date d’entrée</label><input asp-for="JoinedAt" type="date" class="form-control"/><span asp-validation-for="JoinedAt"></span></div>
+        <div class="col-md-4"><label asp-for="ContractType" class="form-label">Type de contrat</label><select asp-for="ContractType" class="form-select">@foreach (var contract in (IEnumerable<string>)ViewBag.ContractTypes) { <option value="@contract">@contract</option> }</select></div>
+        <div class="col-md-4" hidden="@(Model.Role != ClinicRoles.Doctor)"><label asp-for="Specialty" class="form-label">Spécialité</label><input asp-for="Specialty" class="form-control"/><span asp-validation-for="Specialty"></span></div>
+        <div class="col-12"><div class="form-check"><input asp-for="IsActive" class="form-check-input"/><label asp-for="IsActive" class="form-check-label">Membre actif dans la clinique</label></div><div class="form-text">Désactiver la fiche suspend également l’accès de ce membre.</div></div>
+    </div>
+    <div class="d-flex gap-2 mt-4"><button type="submit" class="btn btn-primary">Enregistrer les modifications</button><a asp-action="Index" class="btn btn-outline-secondary">Annuler</a></div>
+</form></section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

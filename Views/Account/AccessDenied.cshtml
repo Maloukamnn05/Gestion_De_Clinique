@@ -1,0 +1,14 @@
+@{ ViewData["Title"] = "Accès refusé"; }
+<div class="login-wrap auth-message-wrap">
+    <section class="login-aside">
+        <a class="login-brand text-decoration-none text-white" asp-controller="Account" asp-action="Login"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M16 8h-4a4 4 0 0 0-4 4v4m24-8h4a4 4 0 0 1 4 4v4M8 32v4a4 4 0 0 0 4 4h4m24-8v4a4 4 0 0 1-4 4h-4"/><path d="M24 15v18m-9-9h18"/></svg></span><span><strong>Clinique EMSI</strong><small class="d-block text-white-50">Gestion des soins</small></span></a>
+        <div class="login-copy"><div class="eyebrow">ESPACE DE GESTION</div><h1>Une clinique mieux organisée, au quotidien.</h1><p>Les accès sont adaptés au rôle de chaque membre de l’équipe.</p></div>
+        <div class="login-foot">Projet académique EMSI <span class="px-2">·</span> Classe 4IIR-19</div>
+    </section>
+    <section class="login-card-wrap"><div class="login-card">
+        <div class="stat-symbol rose mx-auto mb-3">!</div><div class="eyebrow">ACCÈS RESTREINT</div>
+        <h2>Cette page n’est pas accessible avec votre rôle.</h2>
+        <p>Si vous pensez qu’il s’agit d’une erreur, contactez l’administrateur de la clinique.</p>
+        <a asp-controller="Account" asp-action="Login" class="btn btn-primary w-100">Retour à la connexion</a>
+    </div></section>
+</div>

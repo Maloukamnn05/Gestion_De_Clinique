@@ -1,0 +1,43 @@
+<nav class="side-nav" aria-label="Navigation principale">
+    @if (User.IsInRole(ClinicRoles.Administrator))
+    {
+        <div class="side-nav-label">PILOTAGE</div>
+        <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "AdminDashboard" ? "active" : "")" asp-controller="AdminDashboard" asp-action="Index"><span class="side-icon">⌂</span>Tableau de bord</a>
+        <div class="side-nav-label">GESTION DU PERSONNEL</div>
+        <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Users" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" asp-controller="Users" asp-action="Index"><span class="side-icon">♙</span>Comptes utilisateurs</a>
+        <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Users" && ViewContext.RouteData.Values["action"]?.ToString() == "Create" ? "active" : "")" asp-controller="Users" asp-action="Create"><span class="side-icon">＋</span>Créer un compte</a>
+        <a class="side-link @(ViewContext.RouteData.Values["action"]?.ToString() == "PendingAccess" ? "active" : "")" asp-controller="Users" asp-action="PendingAccess"><span class="side-icon">⌑</span>Premiers accès</a>
+        <a class="side-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Suspended" ? "active" : "")" asp-controller="Users" asp-action="Suspended"><span class="side-icon">⊘</span>Comptes désactivés</a>
+        <div class="side-nav-label">DOSSIERS RH</div>
+        <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Personnel" ? "active" : "")" asp-controller="Personnel" asp-action="Index"><span class="side-icon">▤</span>Fiches du personnel</a>
+        <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Attendance" ? "active" : "")" asp-controller="Attendance" asp-action="Index"><span class="side-icon">◷</span>Pointage quotidien</a>
+    }
+    else
+    {
+        <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "active" : "")" asp-controller="Dashboard" asp-action="Index"><span class="side-icon">⌂</span>Vue d’ensemble</a>
+    }
+    @if (User.IsInRole(ClinicRoles.Secretary))
+    {
+        <div class="side-nav-label">ACCUEIL & ORGANISATION</div>
+        <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Patients" ? "active" : "")" asp-controller="Patients" asp-action="Index"><span class="side-icon">◎</span>Patients</a>
+        <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Doctors" ? "active" : "")" asp-controller="Doctors" asp-action="Index"><span class="side-icon">✚</span>Annuaire des médecins</a>
+        <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Appointments" ? "active" : "")" asp-controller="Appointments" asp-action="Index"><span class="side-icon">▦</span>Rendez-vous</a>
+        <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "MedicalRecords" ? "active" : "")" asp-controller="MedicalRecords" asp-action="Index"><span class="side-icon">▤</span>Dossiers médicaux</a>
+    }
+    @if (User.IsInRole(ClinicRoles.Doctor))
+    {
+        <div class="side-nav-label">ESPACE MÉDECIN</div>
+        <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Appointments" ? "active" : "")" asp-controller="Appointments" asp-action="Index"><span class="side-icon">▦</span>Mon agenda</a>
+        <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Patients" ? "active" : "")" asp-controller="Patients" asp-action="Index"><span class="side-icon">◎</span>Patients</a>
+        <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "MedicalRecords" ? "active" : "")" asp-controller="MedicalRecords" asp-action="Index"><span class="side-icon">▤</span>Dossiers médicaux</a>
+        <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Doctors" ? "active" : "")" asp-controller="Doctors" asp-action="Index"><span class="side-icon">✚</span>Annuaire médical</a>
+    }
+    @if (User.IsInRole(ClinicRoles.MedicalAssistant))
+    {
+        <div class="side-nav-label">ESPACE ASSISTANT MÉDICAL</div>
+        <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Appointments" ? "active" : "")" asp-controller="Appointments" asp-action="Index"><span class="side-icon">▦</span>Rendez-vous</a>
+        <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Patients" ? "active" : "")" asp-controller="Patients" asp-action="Index"><span class="side-icon">◎</span>Patients</a>
+        <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "MedicalRecords" ? "active" : "")" asp-controller="MedicalRecords" asp-action="Index"><span class="side-icon">▤</span>Dossiers médicaux</a>
+        <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Doctors" ? "active" : "")" asp-controller="Doctors" asp-action="Index"><span class="side-icon">✚</span>Annuaire médical</a>
+    }
+</nav>

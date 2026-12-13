@@ -1,0 +1,43 @@
+@model UserCreateViewModel
+@{ ViewData["Title"] = "Créer un compte"; }
+<div class="page-heading"><div><div class="eyebrow">ADMINISTRATION DU PERSONNEL</div><h1>Créer un compte</h1><p>Créez l’accès et la fiche professionnelle du nouveau membre.</p></div><a asp-action="Index" class="btn btn-outline-secondary">Retour aux comptes</a></div>
+<section class="panel form-panel personnel-form-panel">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="mb-3"></div>
+        <h2 class="panel-title mb-3">Informations du compte</h2>
+        <div class="row g-3">
+            <div class="col-md-6"><label asp-for="FirstName" class="form-label">Prénom</label><input asp-for="FirstName" class="form-control"/><span asp-validation-for="FirstName"></span></div>
+            <div class="col-md-6"><label asp-for="LastName" class="form-label">Nom</label><input asp-for="LastName" class="form-control"/><span asp-validation-for="LastName"></span></div>
+            <div class="col-md-6"><label asp-for="Email" class="form-label">Adresse e-mail professionnelle</label><input asp-for="Email" class="form-control" autocomplete="off"/><span asp-validation-for="Email"></span></div>
+            <div class="col-md-6"><label asp-for="Role" class="form-label">Fonction / rôle</label><select asp-for="Role" class="form-select" id="staffRole"><option value="">Choisir une fonction</option>@foreach (string role in ViewBag.Roles) { <option value="@role">@role</option> }</select><span asp-validation-for="Role"></span></div>
+            <div class="col-md-6"><label asp-for="TemporaryPassword" class="form-label">Mot de passe temporaire</label><input asp-for="TemporaryPassword" class="form-control" autocomplete="new-password"/><div class="form-text">10 caractères minimum : majuscule, minuscule, chiffre et symbole. Changement exigé à la première connexion.</div><span asp-validation-for="TemporaryPassword"></span></div>
+        </div>
+
+        <div id="staffFields" class="staff-fieldset mt-4">
+            <h2 class="panel-title">Fiche du personnel</h2>
+            <p class="panel-subtitle mb-3">Informations de recrutement et de contrat</p>
+            <div class="row g-3">
+                <div class="col-md-4"><label asp-for="JoinedAt" class="form-label">Date d’entrée à la clinique</label><input asp-for="JoinedAt" type="date" class="form-control"/><span asp-validation-for="JoinedAt"></span></div>
+                <div class="col-md-4"><label asp-for="ContractType" class="form-label">Type de contrat</label><select asp-for="ContractType" class="form-select">@foreach (var type in ClinicContractTypes.All) { <option value="@type">@type</option> }</select></div>
+                <div class="col-md-4" id="specialtyField"><label asp-for="Specialty" class="form-label">Spécialité médicale</label><input asp-for="Specialty" class="form-control" placeholder="Ex. Cardiologie"/><span asp-validation-for="Specialty"></span></div>
+            </div>
+        </div>
+        <div class="privacy-note my-4"><strong>Première connexion</strong><span>Le mot de passe indiqué est temporaire. Le compte devra le remplacer avant d’accéder aux pages correspondant à son rôle.</span></div>
+        <button class="btn btn-primary" type="submit">Créer le compte et la fiche</button><a asp-action="Index" class="btn btn-outline-secondary ms-1">Annuler</a>
+    </form>
+</section>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const roleSelect = document.getElementById('staffRole');
+        const staffFields = document.getElementById('staffFields');
+        const specialtyField = document.getElementById('specialtyField');
+        function updateStaffFields() {
+            const isAdministrator = roleSelect.value === '@ClinicRoles.Administrator';
+            staffFields.hidden = isAdministrator;
+            specialtyField.hidden = roleSelect.value !== '@ClinicRoles.Doctor';
+        }
+        roleSelect.addEventListener('change', updateStaffFields);
+        updateStaffFields();
+    </script>
+}

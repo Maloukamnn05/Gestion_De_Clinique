@@ -1,0 +1,29 @@
+@model AdminDashboardViewModel
+@{ ViewData["Title"] = "Administration"; }
+<div class="page-heading">
+    <div><div class="eyebrow">ESPACE ADMINISTRATEUR</div><h1>Gestion des accès</h1><p>Suivez les comptes du personnel et les actions de sécurité à traiter.</p></div>
+    <a asp-controller="Users" asp-action="Create" class="btn btn-primary">＋ Créer un compte</a>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-4"><div class="stat-card"><div class="d-flex justify-content-between align-items-center"><span class="stat-label">Comptes enregistrés</span><span class="stat-symbol blue">♙</span></div><div class="stat-value">@Model.AccountCount</div><a class="admin-stat-link" asp-controller="Users" asp-action="Index">Afficher les comptes →</a></div></div>
+    <div class="col-6 col-xl-4"><div class="stat-card"><div class="d-flex justify-content-between align-items-center"><span class="stat-label">Première connexion à terminer</span><span class="stat-symbol gold">⌑</span></div><div class="stat-value">@Model.PendingFirstLoginCount</div><a class="admin-stat-link" asp-controller="Users" asp-action="PendingAccess">Voir les comptes en attente →</a></div></div>
+    <div class="col-6 col-xl-4"><div class="stat-card"><div class="d-flex justify-content-between align-items-center"><span class="stat-label">Comptes désactivés</span><span class="stat-symbol rose">⊘</span></div><div class="stat-value">@Model.DisabledAccountCount</div><a class="admin-stat-link" asp-controller="Users" asp-action="Suspended">Gérer les comptes désactivés →</a></div></div>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-4"><div class="stat-card"><div class="d-flex justify-content-between align-items-center"><span class="stat-label">Personnel actif</span><span class="stat-symbol">♙</span></div><div class="stat-value">@Model.StaffCount</div><a class="admin-stat-link" asp-controller="Personnel" asp-action="Index">Consulter les fiches →</a></div></div>
+    <div class="col-6 col-xl-4"><div class="stat-card"><div class="d-flex justify-content-between align-items-center"><span class="stat-label">Pointages du jour</span><span class="stat-symbol blue">◷</span></div><div class="stat-value">@Model.TodayAttendanceCount</div><a class="admin-stat-link" asp-controller="Attendance" asp-action="Index">Ouvrir le pointage →</a></div></div>
+    <div class="col-6 col-xl-4"><div class="stat-card"><div class="d-flex justify-content-between align-items-center"><span class="stat-label">Pointages à compléter</span><span class="stat-symbol gold">⌛</span></div><div class="stat-value">@Model.TodayAttendancePendingCount</div><a class="admin-stat-link" asp-controller="Attendance" asp-action="Index">Compléter aujourd’hui →</a></div></div>
+</div>
+<div class="row g-3">
+    <div class="col-12 col-xl-7"><section class="panel h-100"><div class="panel-heading-row"><div><h2 class="panel-title">Répartition par rôle</h2><div class="panel-subtitle">Comptes associés aux profils de la clinique</div></div></div>
+        @if (Model.RoleCounts.Count == 0) { <div class="empty-state">Aucun rôle configuré.</div> }
+        else { <div class="role-count-list">@foreach (var item in Model.RoleCounts) { <div class="role-count-row"><span class="role-count-icon">@(item.Role == ClinicRoles.Administrator ? "♙" : item.Role == ClinicRoles.Doctor ? "✚" : "▤")</span><span class="role-count-name">@item.Role</span><span class="role-count-value">@item.Count</span></div> }</div> }
+    </section></div>
+    <div class="col-12 col-xl-5"><section class="panel h-100"><h2 class="panel-title">Actions d’administration</h2><div class="panel-subtitle mb-3">Raccourcis pour gérer le personnel</div><div class="d-grid gap-2">
+        <a class="quick-link" asp-controller="Users" asp-action="Create"><span class="stat-symbol">＋</span><span><strong>Créer un compte utilisateur</strong><small>Attribuer un rôle et un mot de passe temporaire</small></span><b>→</b></a>
+        <a class="quick-link" asp-controller="Users" asp-action="PendingAccess"><span class="stat-symbol gold">⌑</span><span><strong>Suivre les premières connexions</strong><small>Voir les comptes qui doivent choisir leur mot de passe</small></span><b>→</b></a>
+        <a class="quick-link" asp-controller="Users" asp-action="Suspended"><span class="stat-symbol rose">⊘</span><span><strong>Comptes désactivés</strong><small>Réactiver un accès si nécessaire</small></span><b>→</b></a>
+        <a class="quick-link" asp-controller="Personnel" asp-action="Index"><span class="stat-symbol blue">▤</span><span><strong>Dossiers du personnel</strong><small>Contrats, ancienneté et spécialités</small></span><b>→</b></a>
+        <a class="quick-link" asp-controller="Attendance" asp-action="Index"><span class="stat-symbol gold">◷</span><span><strong>Pointage quotidien</strong><small>Présences, retards, absences et congés</small></span><b>→</b></a>
+    </div><div class="privacy-note mt-4"><strong>Confidentialité</strong><span>Les fonctions administratives permettent de gérer les comptes. Elles ne donnent pas accès aux dossiers médicaux.</span></div></section></div>
+</div>
