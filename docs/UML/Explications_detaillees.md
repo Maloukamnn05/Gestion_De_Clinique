@@ -20,7 +20,7 @@ La sélection visuelle d’un rôle sur la page de connexion ne donne aucun priv
 
 ## 2. Classes métier
 
-Le diagramme rassemble les entités C# qui portent les données métier, leurs propriétés principales et leurs multiplicités. `Patient` et `Doctor` sont les deux références principales d’un `Appointment`. Un patient peut avoir plusieurs rendez-vous et un médecin peut en recevoir plusieurs.
+Le diagramme rassemble les entités C# qui portent les données métier, leurs propriétés principales et leurs multiplicités. `Patient` et `Doctor` sont les deux références principales d’un `Appointment`. Un patient peut avoir plusieurs rendez-vous et un médecin peut en recevoir plusieurs. La propriété `AdministrativeNotes` est réservée aux informations administratives et ne doit pas contenir de diagnostic.
 
 Chaque rendez-vous possède un statut (`Planned`, `Confirmed`, `Completed`, `Cancelled` ou `Missed`) et peut donner lieu à zéro ou un `Consultation`. La consultation conserve les observations, le diagnostic et la date de création. Elle ne peut pas exister sans rendez-vous.
 
@@ -30,7 +30,7 @@ Les champs marqués facultatifs dans le code sont indiqués par `?` ou `0..1`. L
 
 ## 3. Modèle relationnel simplifié
 
-Cette vue représente les entités persistées en tables SQL Server. Les clés primaires (`PK`) identifient chaque ligne ; les clés étrangères (`FK`) matérialisent les associations. `Appointments.PatientId` référence `Patients.Id`, `Appointments.DoctorId` référence `Doctors.Id`, `Consultations.AppointmentId` référence `Appointments.Id` et `AttendanceRecords.StaffProfileId` référence `StaffProfiles.Id`.
+Cette vue représente les entités persistées en tables SQL Server. Les clés primaires (`PK`) identifient chaque ligne ; les clés étrangères (`FK`) matérialisent les associations. `Appointments.PatientId` référence `Patients.Id`, `Appointments.DoctorId` référence `Doctors.Id`, `Consultations.AppointmentId` référence `Appointments.Id` et `AttendanceRecords.StaffProfileId` référence `StaffProfiles.Id`. La table des patients comporte aussi une note administrative facultative, distincte des observations et diagnostics cliniques.
 
 Les comptes Identity sont dans `AspNetUsers`, les rôles dans `AspNetRoles` et l’association entre les deux dans `AspNetUserRoles`. Des tables Identity supplémentaires (claims, logins, tokens) sont gérées par ASP.NET Core et ne sont pas détaillées ici afin de garder le schéma lisible.
 

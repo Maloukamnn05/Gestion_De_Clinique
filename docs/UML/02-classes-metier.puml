@@ -12,6 +12,7 @@ class Patient {
   +Phone : string?
   +Email : string?
   +Address : string?
+  +AdministrativeNotes : string?
   +CreatedAtUtc : DateTime
 }
 class Doctor {

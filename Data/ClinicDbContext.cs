@@ -24,6 +24,7 @@ public sealed class ClinicDbContext(DbContextOptions<ClinicDbContext> options)
             entity.ToTable("Patients");
             entity.HasIndex(p => new { p.LastName, p.FirstName });
             entity.Property(p => p.CreatedAtUtc).HasDefaultValueSql("SYSUTCDATETIME()");
+            entity.Property(p => p.AdministrativeNotes).HasMaxLength(1000);
             entity.HasMany(p => p.Appointments).WithOne(a => a.Patient)
                 .HasForeignKey(a => a.PatientId).OnDelete(DeleteBehavior.Restrict);
         });

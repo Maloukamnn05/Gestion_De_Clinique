@@ -10,13 +10,17 @@ Application web de gestion de clinique réalisée en ASP.NET Core MVC et SQL Ser
 
 ## Fonctionnalités
 
-- Gestion des patients, médecins, rendez-vous et dossiers médicaux.
+- Gestion des patients avec recherche par nom, téléphone ou e-mail, note administrative distincte des notes cliniques, modification et suppression confirmée lorsque l’historique le permet.
+- Annuaire médecin par spécialité et statut actif ; planification avec contrôles de références, validation de date future et blocage des conflits de créneau.
+- Dossiers médicaux avec historique ; seuls les médecins peuvent créer/modifier les comptes rendus, et chaque médecin est limité à ses propres rendez-vous pour ces écritures.
+- Filtres de rendez-vous par date et statut ; listes de personnel et annuaires recherchables.
 - Authentification ASP.NET Core Identity avec les rôles Administrateur, Médecin, Secrétaire/Réceptionniste et Assistant médical.
 - Vérification des rôles au niveau des contrôleurs et changement obligatoire du mot de passe temporaire à la première connexion.
 - Espace administrateur avec des pages distinctes pour le tableau de bord, les comptes, les premières connexions, les comptes désactivés, les fiches du personnel et le pointage.
 - Fiches du personnel avec fonction, date d’entrée, contrat et spécialité des médecins.
 - Pointage par personne et par date : présent, en retard, absent ou en congé, avec heures d’arrivée et de départ.
 - Interface responsive avec une navigation et des accès adaptés au rôle.
+- Jeu de démonstration SQL opt-in avec noms fictifs, courriels `.test`, rendez-vous, consultations d’exemple et pointages ; aucune donnée n’est injectée automatiquement ni présentée comme réelle.
 
 ## Répartition du travail
 
@@ -29,15 +33,17 @@ Les deux membres réalisent ensemble l’intégration, les revues croisées et l
 
 ## Sprints jusqu’à la remise
 
-Charge prévue : **3 heures par jour et par membre**. Les heures ci-dessous sont des estimations de travail projet, pas des heures de présence en clinique.
+Le calendrier et les charges suivent le cahier des charges : **72 h estimées par personne** (4 × 20 h, puis 4 h de livraison). Les heures sont du travail projet, pas des heures de présence en clinique.
 
-| Période | Jours / charge par membre | Manni Malak | Elorf Soumia | Livrable de la semaine |
-|---|---:|---|---|---|
-| **14–20 décembre 2026** | 5 jours · 15 h chacune | Vérifier le schéma SQL, les relations RH, les rôles, les règles d’accès et la configuration de démarrage sur une base propre. | Parcourir les pages administrateur séparées, améliorer les formulaires et tableaux personnel/pointage, vérifier les affichages responsives. | Base reproductible et parcours RH cohérents. |
-| **21–27 décembre 2026** | 5 jours · 15 h chacune | Valider les cas limites du pointage, les dates, contrats, spécialités, désactivation et réactivation des comptes. Corriger les règles métier et la persistance. | Revue des parcours par rôle (administrateur, médecin, secrétaire et assistant médical), cohérence des messages, labels et états vides. | Parcours par rôle relus et données de démonstration cohérentes. |
-| **28–31 décembre 2026** | 4 jours · 12 h chacune | Intégration finale, corrections bloquantes, vérification d’installation et instructions de base de données. | Revue d’interface finale, README et cahier des charges, scénario de démonstration et préparation de la remise. | Version intégrée prête pour la remise du **31 décembre 2026**. |
+| Sprint / période | Manni Malak | Elorf Soumia | Charge / personne | État de référence au 14/12 |
+|---|---|---|---:|---|
+| Sprint 1 · 03–09/12 | Inventaire MVC, entités, périmètre, critères et revue du cahier des charges. | Parcours utilisateur, besoins d’interface, exigences et cohérence documentaire. | 4 j × 2 h = 8 h | Terminé : cadrage, cahier des charges et périmètre MVP. |
+| Sprint 2 · 10–16/12 | Modèle relationnel, scripts SQL versionnés, Identity, rôles et protections de données. | Connexion, déconnexion, layout, navigation par rôle et vérification des formulaires. | 5 j × 4 h = 20 h | En cours : revue du schéma, notes administratives, journal des migrations et contrôles d’accès. |
+| Sprint 3 · 17–23/12 | CRUD patient/médecin, recherche, droits de compte et persistance. | Parcours rendez-vous/consultation, lecture seule secrétaire et vérification des refus d’accès. | 5 j × 4 h = 20 h | À réaliser/revoir : terminer les scénarios fonctionnels et valider les données fictives. |
+| Sprint 4 · 24–30/12 | Vérification des comptes, règles serveur et intégration de la version candidate. | Revue de connexion/déconnexion, rôles, dossiers médicaux et documentation utilisateur. | 5 j × 4 h = 20 h | À réaliser : stabilisation, correction et dossier de validation. |
+| Livraison · 31/12 | Compiler, vérifier la base et présenter architecture/protections. | Vérifier les parcours, finaliser le guide et présenter la démonstration. | 1 j × 4 h = 4 h | Remise finale du MVP et des livrables. |
 
-**Total planifié : 14 jours et 42 heures par membre.** Les travaux de chaque sprint sont partagés lors de la revue hebdomadaire et les écarts sont notés avant de commencer le sprint suivant.
+**Total prévisionnel : 72 h par personne, 144 h pour l’équipe.** L’état est mis à jour après vérification, sans assimiler une tâche simplement codée à un parcours validé.
 
 ## Technologies et prérequis
 
@@ -51,16 +57,19 @@ Charge prévue : **3 heures par jour et par membre**. Les heures ci-dessous sont
 2. Depuis le dossier du projet, créer ou mettre à niveau la base SQL Server :
 
    ```powershell
-   sqlcmd -S localhost -E -b -i Database/InitialSchema.sql
-   sqlcmd -S localhost -E -b -i Database/IdentitySchema.sql
-   sqlcmd -S localhost -E -b -i Database/PersonnelSchema.sql
+   sqlcmd -S localhost -E -b -f 65001 -i Database/InitialSchema.sql
+   sqlcmd -S localhost -E -b -f 65001 -i Database/IdentitySchema.sql
+   sqlcmd -S localhost -E -b -f 65001 -i Database/PersonnelSchema.sql
+   sqlcmd -S localhost -E -b -f 65001 -i Database/Migrations/20261214_AddPatientAdministrativeNotes.sql
    ```
 
 3. Vérifier `ConnectionStrings:ClinicDatabase` dans `appsettings.json` et adapter le nom de l’instance SQL Server si nécessaire.
 4. Configurer les secrets locaux avec `dotnet user-secrets set`. L’identifiant User Secrets du projet est déjà défini dans le fichier `.csproj`. Chaque membre conserve ses propres mots de passe de démonstration localement ; ne les ajoutez ni au README ni à Git.
 5. Restaurer les packages puis lancer le projet avec le profil HTTPS de Visual Studio.
 
-Les scripts SQL sont additifs et peuvent être rejoués pour préparer une base. `InitialSchema.sql` crée les tables métier ; les deux autres scripts ajoutent Identity, les rôles et les tables RH/pointage.
+Les scripts SQL sont additifs et consignent leurs versions dans `dbo.DatabaseMigrations`. Les instructions détaillées, les contraintes et le jeu fictif sont dans [`Database/README.md`](Database/README.md). Pour charger le jeu après le premier lancement qui crée les profils médecins, exécuter `Database/DemoData.sql` manuellement.
+
+Un tableau de correspondance entre les besoins F01–F08, les contrôleurs et les scénarios de vérification est maintenu dans [`docs/Validation/Scenarios_de_validation.md`](docs/Validation/Scenarios_de_validation.md). Le suivi des tâches et des dates de sprint est dans [`docs/Suivi_Sprints.md`](docs/Suivi_Sprints.md).
 
 ## Secrets et comptes de démonstration
 

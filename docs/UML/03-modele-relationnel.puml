@@ -13,6 +13,7 @@ entity Patients {
   Phone : nvarchar(30) NULL
   Email : nvarchar(254) NULL
   Address : nvarchar(250) NULL
+  AdministrativeNotes : nvarchar(1000) NULL
   CreatedAtUtc : datetime2
 }
 entity Doctors {

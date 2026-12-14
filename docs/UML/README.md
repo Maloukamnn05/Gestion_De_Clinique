@@ -21,6 +21,7 @@ Le logo EMSI complet fourni par l’équipe apparaît sur la couverture et dans 
 | `08-sequence-rendez-vous-consultation.puml` | Séquence | Suit la planification, l’affichage de l’agenda, la saisie du compte rendu et l’ouverture du dossier patient. |
 | `09-sequence-pointage.puml` | Séquence | Montre comment l’administrateur enregistre une présence et comment le système contrôle le profil, les données et l’unicité du pointage. |
 | `Explications_detaillees.md` | Guide de lecture | Explique les acteurs, classes, associations, contraintes et scénarios de chaque diagramme. |
+| `generate_dossier.py` | Générateur PDF | Recompose le PDF à partir des SVG, avec la palette de l’application, le logo EMSI et les explications. |
 | `Dossier_UML_Gestion_De_Clinique.pdf` | Document de remise | Page de garde et neuf diagrammes, un diagramme par page |
 | `Dossier_UML_Gestion_De_Clinique.zip` | Archive de remise | PDF, sources PlantUML et rendus SVG |
 
@@ -28,7 +29,7 @@ Les diagrammes décrivent le code disponible à la date indiquée. Ils ne repré
 
 ## Ouvrir et exporter
 
-Les fichiers `.puml` sont les sources éditables des diagrammes. Ouvrir un fichier avec PlantUML (extension Visual Studio Code ou IntelliJ) et choisir **Export Current Diagram** pour produire SVG ou PNG. Pour remettre un PDF, exporter les diagrammes en SVG puis les assembler dans l’ordre du tableau avec l’outil demandé par l’enseignante. Les sources restent disponibles pour les corrections.
+Les fichiers `.puml` sont les sources éditables des diagrammes. Ouvrir un fichier avec PlantUML (extension Visual Studio Code ou IntelliJ) et choisir **Export Current Diagram** pour produire SVG ou PNG. Après mise à jour des rendus SVG, `generate_dossier.py` régénère le PDF (dépendances Python `reportlab` et `svglib`). Les sources restent disponibles pour les corrections.
 
 ## Notes de modélisation
 

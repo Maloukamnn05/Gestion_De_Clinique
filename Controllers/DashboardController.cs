@@ -18,7 +18,7 @@ public sealed class DashboardController(ClinicDbContext db) : Controller
         var isSecretary = User.IsInRole(ClinicRoles.Secretary);
         var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
         var doctorId = isDoctor && userId is not null
-            ? await db.StaffProfiles.Where(profile => profile.UserId == userId).Select(profile => profile.DoctorId).FirstOrDefaultAsync()
+            ? await db.StaffProfiles.Where(profile => profile.UserId == userId && profile.IsActive).Select(profile => profile.DoctorId).FirstOrDefaultAsync()
             : null;
 
         if (isDoctor && doctorId is null)
