@@ -5,6 +5,8 @@
 **Classe :** 4IIR-19  
 **Date de préparation :** 14 décembre 2026
 
+Le logo EMSI présent sur la couverture et dans l’en-tête des pages PDF provient de l’image de signature fournie avec le projet. Il est inclus dans `renders/logo-emsi.png` dans l’archive.
+
 ## Contenu du dépôt
 
 | Fichier | Modèle | Portée |
