@@ -5,21 +5,21 @@
 **Classe :** 4IIR-19  
 **Date de préparation :** 14 décembre 2026
 
-Le logo EMSI présent sur la couverture et dans l’en-tête des pages PDF provient de l’image de signature fournie avec le projet. Il est inclus dans `renders/logo-emsi.png` dans l’archive.
+Le logo EMSI complet fourni par l’équipe apparaît sur la couverture et dans l’en-tête de chaque page PDF. Le dossier reprend la palette de l’application : bleu nuit, turquoise, blanc et gris clair. Chaque diagramme est accompagné d’un paragraphe explicatif.
 
 ## Contenu du dépôt
 
 | Fichier | Modèle | Portée |
 |---|---|---|
-| `01-cas-utilisation.puml` | Cas d’utilisation | Parcours autorisés par profil |
-| `02-classes-metier.puml` | Classes UML | Entités métier, propriétés clés et associations |
-| `03-modele-relationnel.puml` | Modèle relationnel | Tables métier, RH et Identity utiles au projet |
-| `04-composants.puml` | Composants | MVC, Identity, accès aux données et SQL Server |
-| `05-deploiement.puml` | Déploiement | Navigateur, application ASP.NET Core, base SQL Server |
-| `06-activite-rendez-vous.puml` | Activité | Planification d’un rendez-vous et contrôle du créneau |
-| `07-sequence-authentification.puml` | Séquence | Connexion, validation du rôle et changement initial du mot de passe |
-| `08-sequence-rendez-vous-consultation.puml` | Séquence | Rendez-vous, saisie de consultation et dossier patient |
-| `09-sequence-pointage.puml` | Séquence | Enregistrement du pointage par l’administrateur |
+| `01-cas-utilisation.puml` | Cas d’utilisation | Montre les fonctions accessibles à chaque profil et les actions réservées à l’administration, au secrétariat, au médecin ou à l’assistant médical. |
+| `02-classes-metier.puml` | Classes UML | Décrit les données manipulées par l’application et les liens entre patient, médecin, rendez-vous, consultation, personnel, compte et pointage. |
+| `03-modele-relationnel.puml` | Modèle relationnel | Présente les tables SQL, clés primaires et étrangères, liens Identity et contraintes principales de la base. |
+| `04-composants.puml` | Composants | Explique le chemin d’une requête entre le navigateur, les vues MVC, les contrôleurs, Identity, EF Core et SQL Server. |
+| `05-deploiement.puml` | Déploiement | Situe le navigateur, l’application ASP.NET Core et SQL Server dans l’installation locale prévue par le projet. |
+| `06-activite-rendez-vous.puml` | Activité | Détaille les étapes de création d’un rendez-vous et les décisions prises si le formulaire est invalide ou si le créneau est occupé. |
+| `07-sequence-authentification.puml` | Séquence | Suit la connexion depuis le choix du rôle jusqu’au tableau de bord, y compris le contrôle du rôle et le premier changement de mot de passe. |
+| `08-sequence-rendez-vous-consultation.puml` | Séquence | Suit la planification, l’affichage de l’agenda, la saisie du compte rendu et l’ouverture du dossier patient. |
+| `09-sequence-pointage.puml` | Séquence | Montre comment l’administrateur enregistre une présence et comment le système contrôle le profil, les données et l’unicité du pointage. |
 | `Dossier_UML_Gestion_De_Clinique.pdf` | Document de remise | Page de garde et neuf diagrammes, un diagramme par page |
 | `Dossier_UML_Gestion_De_Clinique.zip` | Archive de remise | PDF, sources PlantUML et rendus SVG |
 
