@@ -82,7 +82,7 @@ Les scripts, détails des tables et règles d’accès sont décrits dans [`Data
 
 ## Modèles UML
 
-Le dossier de remise, les diagrammes PDF et leurs sources PlantUML modifiables sont disponibles dans [`docs/UML/`](docs/UML/README.md). L’archive complète est [`docs/UML/Dossier_UML_Gestion_De_Clinique.zip`](docs/UML/Dossier_UML_Gestion_De_Clinique.zip).
+Le dossier de remise, les diagrammes PDF, leurs sources PlantUML modifiables et le guide de lecture détaillé sont disponibles dans [`docs/UML/`](docs/UML/README.md). L’archive complète est [`docs/UML/Dossier_UML_Gestion_De_Clinique.zip`](docs/UML/Dossier_UML_Gestion_De_Clinique.zip).
 
 ## Collaboration GitHub
 

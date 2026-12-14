@@ -20,6 +20,7 @@ Le logo EMSI complet fourni par l’équipe apparaît sur la couverture et dans 
 | `07-sequence-authentification.puml` | Séquence | Suit la connexion depuis le choix du rôle jusqu’au tableau de bord, y compris le contrôle du rôle et le premier changement de mot de passe. |
 | `08-sequence-rendez-vous-consultation.puml` | Séquence | Suit la planification, l’affichage de l’agenda, la saisie du compte rendu et l’ouverture du dossier patient. |
 | `09-sequence-pointage.puml` | Séquence | Montre comment l’administrateur enregistre une présence et comment le système contrôle le profil, les données et l’unicité du pointage. |
+| `Explications_detaillees.md` | Guide de lecture | Explique les acteurs, classes, associations, contraintes et scénarios de chaque diagramme. |
 | `Dossier_UML_Gestion_De_Clinique.pdf` | Document de remise | Page de garde et neuf diagrammes, un diagramme par page |
 | `Dossier_UML_Gestion_De_Clinique.zip` | Archive de remise | PDF, sources PlantUML et rendus SVG |
 
