@@ -80,6 +80,10 @@ Les comptes nouvellement créés doivent changer leur mot de passe à leur premi
 
 Les scripts, détails des tables et règles d’accès sont décrits dans [`Database/README.md`](Database/README.md). Le schéma comprend les patients, médecins, rendez-vous, consultations, utilisateurs et rôles Identity, profils du personnel et pointages. Les données d’une instance SQL locale ne sont pas synchronisées par Git ; chaque collaboratrice initialise sa propre base à partir des scripts.
 
+## Modèles UML
+
+Le dossier de remise, les diagrammes PDF et leurs sources PlantUML modifiables sont disponibles dans [`docs/UML/`](docs/UML/README.md). L’archive complète est [`docs/UML/Dossier_UML_Gestion_De_Clinique.zip`](docs/UML/Dossier_UML_Gestion_De_Clinique.zip).
+
 ## Collaboration GitHub
 
 - Dépôt privé partagé avec les deux membres de l’équipe.
