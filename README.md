@@ -15,11 +15,14 @@ Application web de gestion de clinique réalisée en ASP.NET Core MVC et SQL Ser
 - Dossiers médicaux avec historique ; seuls les médecins peuvent créer/modifier les comptes rendus, et chaque médecin est limité à ses propres rendez-vous pour ces écritures.
 - Filtres de rendez-vous par date et statut ; listes de personnel et annuaires recherchables.
 - Authentification ASP.NET Core Identity avec les rôles Administrateur, Médecin, Secrétaire/Réceptionniste et Assistant médical.
+- Connexion en deux étapes : l’utilisateur choisit d’abord son rôle ; la page de connexion s’ouvre ensuite pour ce rôle. Aucun rôle n’est sélectionné par défaut.
+- Identifiants du personnel au domaine `@clinique.local` ; les champs d’identifiant restent lisibles et les champs de mot de passe sont masqués par défaut avec une commande pour afficher ou masquer leur contenu.
 - Vérification des rôles au niveau des contrôleurs et changement obligatoire du mot de passe temporaire à la première connexion.
+- Commande d’affichage/masquage disponible pour le mot de passe de connexion et les champs de changement ou de création d’un mot de passe temporaire.
 - Espace administrateur avec des pages distinctes pour le tableau de bord, les comptes, les premières connexions, les comptes désactivés, les fiches du personnel et le pointage.
 - Fiches du personnel avec fonction, date d’entrée, contrat et spécialité des médecins.
 - Pointage par personne et par date : présent, en retard, absent ou en congé, avec heures d’arrivée et de départ.
-- Interface responsive avec une navigation et des accès adaptés au rôle.
+- Interface responsive avec une barre latérale professionnelle, une navigation adaptée aux rôles et un affichage mobile repliable.
 - Jeu de démonstration SQL opt-in avec noms fictifs, courriels patients `@example.test`, rendez-vous, consultations d’exemple et pointages ; aucune donnée n’est injectée automatiquement ni présentée comme réelle.
 
 ## Répartition du travail
@@ -64,6 +67,7 @@ Le calendrier et les charges suivent le cahier des charges : **72 h estimées pa
    ```
 
 3. Vérifier `ConnectionStrings:ClinicDatabase` dans `appsettings.json` et adapter le nom de l’instance SQL Server si nécessaire.
+   Si la base contient déjà les anciens comptes du personnel en `@clinique.test`, appliquer une seule fois la migration `Database/Migrations/20261215_DemoAccountEmailsLocal.sql` avant de lancer l’application. Elle met à jour les identifiants de connexion existants vers `@clinique.local` sans modifier les adresses fictives des patients (`@example.test`).
 4. Configurer les secrets locaux avec `dotnet user-secrets set`. L’identifiant User Secrets du projet est déjà défini dans le fichier `.csproj`. Chaque membre conserve ses propres mots de passe de démonstration localement ; ne les ajoutez ni au README ni à Git.
 5. Restaurer les packages puis lancer le projet avec le profil HTTPS de Visual Studio.
 
@@ -75,7 +79,7 @@ Un tableau de correspondance entre les besoins F01–F08, les contrôleurs et le
 
 ASP.NET Core User Secrets stocke les mots de passe hors du dépôt. Pour chaque compte de démonstration créé au démarrage, configurer localement son e-mail et son mot de passe temporaire. Les rôles initiaux sont : administrateur, quatre médecins, trois secrétaires et trois assistants médicaux. Les sections sont `AdminBootstrap`, `DoctorBootstrap`, `DoctorSecondBootstrap`, `DoctorThirdBootstrap`, `DoctorFourthBootstrap`, `SecretaryBootstrap`, `SecretarySecondBootstrap`, `SecretaryThirdBootstrap`, `MedicalAssistantBootstrap`, `MedicalAssistantSecondBootstrap` et `MedicalAssistantThirdBootstrap`. Pour chaque compte, renseigner `Email`, `Password`, `FirstName`, `LastName`, `JoinedAt` (`AAAA-MM-JJ`) et `ContractType` (`CDI` ou `CDD`) ; un profil médecin requiert aussi `Specialty`. Le mot de passe temporaire doit comporter au moins 10 caractères, avec majuscule, minuscule, chiffre et symbole. Les comptes nouvellement créés doivent le changer à leur première connexion.
 
-Les cinq profils supplémentaires de démonstration sont Imane Berrada (dermatologie), Hamza Chraibi (cardiologie), Salma Bennani (secrétariat), Aya Mansouri et Omar Fassi (assistance médicale). Leurs e-mails de connexion utilisent le domaine local `clinique.local`. Chaque poste qui exécute l’application doit configurer ses propres secrets ; les mots de passe ne sont jamais partagés par Git. Sur une base créée avec les anciens comptes en `.test`, exécuter `Database/Migrations/20261215_DemoAccountEmailsLocal.sql` avant le prochain démarrage.
+Les cinq profils supplémentaires de démonstration sont Imane Berrada (dermatologie), Hamza Chraibi (cardiologie), Salma Bennani (secrétariat), Aya Mansouri et Omar Fassi (assistance médicale). Leurs e-mails de connexion utilisent le domaine local `@clinique.local`. Chaque poste qui exécute l’application doit configurer ses propres secrets ; les mots de passe ne sont jamais partagés par Git. Sur une base créée avec les anciens comptes en `.test`, appliquer `Database/Migrations/20261215_DemoAccountEmailsLocal.sql` avant le prochain démarrage.
 
 Exemple de configuration locale de l’administrateur — remplacer la valeur illustrative du mot de passe et ne jamais la committer :
 
