@@ -19,11 +19,13 @@ Ces commandes peuvent être rejouées. Pour une installation neuve, configurer l
 sqlcmd -S localhost -E -b -f 65001 -i Database/DemoData.sql
 ```
 
-Le jeu comprend 12 dossiers patients fictifs, des rendez-vous à venir, quelques consultations explicitement pédagogiques et des pointages de démonstration. Les e-mails utilisent le domaine réservé `.test` et les numéros sont factices ; aucune donnée médicale réelle ne doit être utilisée dans cette démonstration. Le script est rejouable sans créer de doublons de patients/rendez-vous ni de pointage à la même date.
+Le jeu comprend 12 dossiers patients fictifs, des rendez-vous à venir, quelques consultations explicitement pédagogiques et des pointages de démonstration. Les e-mails des patients utilisent le domaine réservé `@example.test` et les numéros sont factices ; aucune donnée médicale réelle ne doit être utilisée dans cette démonstration. Le script est rejouable sans créer de doublons de patients/rendez-vous ni de pointage à la même date.
 
 Pour retirer uniquement les entrées marquées comme démonstration, exécuter `Database/ClearDemoData.sql`. Les patients de démonstration ayant reçu un rendez-vous non démonstratif sont conservés afin de préserver les références.
 
 Pour mettre à jour une base existante, exécuter les scripts manquants dans l’ordre ci-dessus. Les versions exécutées sont consignées dans `dbo.DatabaseMigrations` :
+
+Pour une base qui possède déjà les anciens comptes de démonstration en `@clinique.test`, appliquer aussi `Migrations/20261215_DemoAccountEmailsLocal.sql` avant de relancer l’application. Ce script idempotent met à jour les identifiants Identity et l’adresse liée aux profils médecins. Les nouvelles installations peuvent directement configurer les adresses `@clinique.local` dans User Secrets.
 
 ```sql
 SELECT Version, Description, AppliedAtUtc

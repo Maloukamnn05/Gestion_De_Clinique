@@ -20,7 +20,7 @@ Application web de gestion de clinique réalisée en ASP.NET Core MVC et SQL Ser
 - Fiches du personnel avec fonction, date d’entrée, contrat et spécialité des médecins.
 - Pointage par personne et par date : présent, en retard, absent ou en congé, avec heures d’arrivée et de départ.
 - Interface responsive avec une navigation et des accès adaptés au rôle.
-- Jeu de démonstration SQL opt-in avec noms fictifs, courriels `.test`, rendez-vous, consultations d’exemple et pointages ; aucune donnée n’est injectée automatiquement ni présentée comme réelle.
+- Jeu de démonstration SQL opt-in avec noms fictifs, courriels patients `@example.test`, rendez-vous, consultations d’exemple et pointages ; aucune donnée n’est injectée automatiquement ni présentée comme réelle.
 
 ## Répartition du travail
 
@@ -75,7 +75,7 @@ Un tableau de correspondance entre les besoins F01–F08, les contrôleurs et le
 
 ASP.NET Core User Secrets stocke les mots de passe hors du dépôt. Pour chaque compte de démonstration créé au démarrage, configurer localement son e-mail et son mot de passe temporaire. Les rôles initiaux sont : administrateur, quatre médecins, trois secrétaires et trois assistants médicaux. Les sections sont `AdminBootstrap`, `DoctorBootstrap`, `DoctorSecondBootstrap`, `DoctorThirdBootstrap`, `DoctorFourthBootstrap`, `SecretaryBootstrap`, `SecretarySecondBootstrap`, `SecretaryThirdBootstrap`, `MedicalAssistantBootstrap`, `MedicalAssistantSecondBootstrap` et `MedicalAssistantThirdBootstrap`. Pour chaque compte, renseigner `Email`, `Password`, `FirstName`, `LastName`, `JoinedAt` (`AAAA-MM-JJ`) et `ContractType` (`CDI` ou `CDD`) ; un profil médecin requiert aussi `Specialty`. Le mot de passe temporaire doit comporter au moins 10 caractères, avec majuscule, minuscule, chiffre et symbole. Les comptes nouvellement créés doivent le changer à leur première connexion.
 
-Les cinq profils supplémentaires de démonstration sont Imane Berrada (dermatologie), Hamza Chraibi (cardiologie), Salma Bennani (secrétariat), Aya Mansouri et Omar Fassi (assistance médicale). Leurs e-mails de connexion utilisent le domaine réservé `clinique.test`. Chaque poste qui exécute l’application doit configurer ses propres secrets ; les mots de passe ne sont jamais partagés par Git.
+Les cinq profils supplémentaires de démonstration sont Imane Berrada (dermatologie), Hamza Chraibi (cardiologie), Salma Bennani (secrétariat), Aya Mansouri et Omar Fassi (assistance médicale). Leurs e-mails de connexion utilisent le domaine local `clinique.local`. Chaque poste qui exécute l’application doit configurer ses propres secrets ; les mots de passe ne sont jamais partagés par Git. Sur une base créée avec les anciens comptes en `.test`, exécuter `Database/Migrations/20261215_DemoAccountEmailsLocal.sql` avant le prochain démarrage.
 
 Exemple de configuration locale de l’administrateur — remplacer la valeur illustrative du mot de passe et ne jamais la committer :
 
