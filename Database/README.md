@@ -46,7 +46,7 @@ La configuration locale par défaut utilise `Server=localhost`, l’authentifica
 
 ## Identités, rôles et données sensibles
 
-Le catalogue de rôles est : `Administrateur`, `Médecin`, `Secrétaire` et `Assistant médical`. Les comptes de démarrage se configurent via les sections `AdminBootstrap`, `DoctorBootstrap`, `DoctorSecondBootstrap`, `SecretaryBootstrap`, `SecretarySecondBootstrap` et `MedicalAssistantBootstrap` dans .NET User Secrets. Les autres comptes se créent dans l’application. Les secrets ne doivent jamais être committés.
+Le catalogue de rôles est : `Administrateur`, `Médecin`, `Secrétaire` et `Assistant médical`. Les comptes de démonstration initiaux configurables sont un administrateur, quatre médecins, trois secrétaires et trois assistants médicaux. Leurs sections sont définies dans le README racine et sont configurées dans .NET User Secrets. L’initialiseur crée les comptes et leurs profils uniquement lorsque les identifiants sont configurés localement. Les autres comptes se créent dans l’application par l’administrateur. Les secrets ne doivent jamais être committés.
 
 Les autorisations sont vérifiées côté serveur. L’administrateur gère les utilisateurs, le personnel et le pointage, sans accès médical. La secrétaire peut gérer les patients et rendez-vous et consulter les dossiers en lecture seule. Le médecin consulte son agenda et peut créer ou modifier les comptes rendus de ses propres rendez-vous. L’assistant médical consulte les informations permises par son rôle.
 

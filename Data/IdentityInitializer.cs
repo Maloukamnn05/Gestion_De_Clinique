@@ -30,6 +30,11 @@ public static class IdentityInitializer
         await EnsureBootstrapUserAsync(userManager, db, configuration, "DoctorSecondBootstrap", ClinicRoles.Doctor, staff: true);
         await EnsureBootstrapUserAsync(userManager, db, configuration, "SecretarySecondBootstrap", ClinicRoles.Secretary, staff: true);
         await EnsureBootstrapUserAsync(userManager, db, configuration, "MedicalAssistantBootstrap", ClinicRoles.MedicalAssistant, staff: true);
+        await EnsureBootstrapUserAsync(userManager, db, configuration, "DoctorThirdBootstrap", ClinicRoles.Doctor, staff: true);
+        await EnsureBootstrapUserAsync(userManager, db, configuration, "DoctorFourthBootstrap", ClinicRoles.Doctor, staff: true);
+        await EnsureBootstrapUserAsync(userManager, db, configuration, "SecretaryThirdBootstrap", ClinicRoles.Secretary, staff: true);
+        await EnsureBootstrapUserAsync(userManager, db, configuration, "MedicalAssistantSecondBootstrap", ClinicRoles.MedicalAssistant, staff: true);
+        await EnsureBootstrapUserAsync(userManager, db, configuration, "MedicalAssistantThirdBootstrap", ClinicRoles.MedicalAssistant, staff: true);
     }
 
     private static async Task EnsureBootstrapUserAsync(
