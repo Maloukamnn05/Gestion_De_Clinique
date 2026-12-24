@@ -1,0 +1,56 @@
+name: Migration SQL locale - test
+on:
+  push:
+    branches: [sprint-mvp-malak]
+    paths:
+      - 'Database/**'
+      - 'tests/sql/**'
+      - '.github/workflows/local-migration-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  migration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate PowerShell syntax
+        shell: pwsh
+        run: |
+          $errors = $null
+          $tokens = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD 'Database/ApplyLocalMigration.ps1'),[ref]$tokens,[ref]$errors)
+          if ($errors.Count -gt 0) { $errors | Format-List | Out-Host; throw 'PowerShell syntax error' }
+      - name: Start disposable SQL Server and verify migration twice
+        shell: bash
+        run: |
+          set -euo pipefail
+          password="Aa1!$(openssl rand -hex 24)"
+          echo "::add-mask::$password"
+          docker run -d --name clinic-sql-ci -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD="$password" mcr.microsoft.com/mssql/server:2022-latest
+          trap 'docker rm -f clinic-sql-ci >/dev/null 2>&1 || true' EXIT
+          sqlcmd=/opt/mssql-tools18/bin/sqlcmd
+          if ! docker exec clinic-sql-ci test -x "$sqlcmd"; then sqlcmd=/opt/mssql-tools/bin/sqlcmd; fi
+          run_sql() { docker exec -e SQLCMDPASSWORD="$password" clinic-sql-ci "$sqlcmd" -S localhost -U sa -C -b -f 65001 "$@"; }
+          ready=0
+          for attempt in $(seq 1 50); do
+            if run_sql -Q 'SELECT 1' >/dev/null 2>&1; then ready=1; break; fi
+            sleep 3
+          done
+          if [ "$ready" -ne 1 ]; then docker logs --tail 25 clinic-sql-ci; exit 1; fi
+          docker cp Database clinic-sql-ci:/tmp/Database
+          docker cp tests/sql clinic-sql-ci:/tmp/clinic-tests
+          run_sql -d master -i /tmp/Database/InitialSchema.sql
+          run_sql -d GestionCliniqueDb -i /tmp/Database/IdentitySchema.sql
+          run_sql -d GestionCliniqueDb -i /tmp/Database/PersonnelSchema.sql
+          run_sql -d GestionCliniqueDb -i /tmp/clinic-tests/fixture_local.sql
+          run_sql -d GestionCliniqueDb -i /tmp/Database/Migrations/20261224_Preflight_Local.sql
+          # The migration must refuse an incorrect database.
+          if run_sql -d master -i /tmp/Database/Migrations/20261224_PolesAndOperations.sql; then
+            echo 'ERROR: migration accepted the wrong database'; exit 1
+          fi
+          run_sql -d GestionCliniqueDb -i /tmp/Database/Migrations/20261224_PolesAndOperations.sql
+          run_sql -d GestionCliniqueDb -i /tmp/Database/Migrations/20261224_PolesAndOperations.sql
+          run_sql -d GestionCliniqueDb -i /tmp/Database/Migrations/20261224_Preflight_Local.sql
+          run_sql -d GestionCliniqueDb -i /tmp/clinic-tests/verify_local.sql

@@ -35,3 +35,17 @@ assert "ValidateAntiForgeryToken" in read("Controllers/OperationsController.cs")
 assert "UserId == UserId" in read("Controllers/NotificationsController.cs")
 assert "ClinicPoles.All.Any" in read("Controllers/AccountController.cs")
 print("OK: 7 pôles, 23 fonctions, 13 modules typés, 17 tables supplémentaires, navigation et contrôles structuraux.")
+
+
+# Local migration safety contract and runner.
+preflight = read("Database/Migrations/20261224_Preflight_Local.sql")
+contract = lambda s: s.split("-- BEGIN LOCAL SCHEMA CONTRACT",1)[1].split("-- END LOCAL SCHEMA CONTRACT",1)[0]
+assert contract(preflight) == contract(migration)
+assert "IF DB_NAME() <> N'GestionCliniqueDb'" in migration
+assert "sp_getapplock" in migration
+assert "[Procedure] nvarchar" in migration
+runner = read("Database/ApplyLocalMigration.ps1")
+assert runner.index("if (-not $Apply)") < runner.index("Invoke-BackupCommand 'BACKUP DATABASE") < runner.index("Invoke-BackupCommand 'RESTORE VERIFYONLY") < runner.index("Invoke-SqlFile $migrationPath")
+assert "COPY_ONLY, CHECKSUM" in runner
+assert "CREATE DATABASE" not in migration.upper()
+print("OK: preflight identique, garde de base, verrou de migration et sauvegarde verifiee avant ecriture.")

@@ -35,12 +35,14 @@ Tous les comptes authentifiés disposent de Mon profil, Mes notifications, sécu
 ## Intégration sur le poste de Malak
 1. Sauvegarder la copie locale et la base GestionCliniqueDb (aucune restauration ou suppression automatique).
 2. Depuis la copie du projet : git fetch origin puis examiner la branche refonte-poles-malak. Fusionner ou cherry-pick le commit d'intégration **dans une branche de travail**, pas directement sur master. Préserver le portail patient et les tâches locales; remplacer leurs libellés de service par pôle lors de la résolution, en conservant les relations.
-3. Vérifier les modèles/colonnes existants dans SSMS. Les nouveaux schémas sont préfixés Pole et les scripts sont additifs. Exécuter les scripts initiaux manquants selon Database/README.md.
+3. Vérifier les modèles/colonnes existants dans SSMS. Les nouveaux schémas sont préfixés Pole et les scripts sont additifs. Le contrôle local vérifie la base et son contrat de schéma avant toute écriture. Exécuter les scripts initiaux manquants selon Database/README.md.
 4. Sur l'instance Windows Malouka (adapter si différente) :
-   `sqlcmd -S Malouka -E -b -f 65001 -i Database/Migrations/20261224_PolesAndOperations.sql`
+   `.\Database\ApplyLocalMigration.ps1 -ServerInstance "Malouka"` (diagnostic sans écriture)
+
+   `.\Database\ApplyLocalMigration.ps1 -ServerInstance "Malouka" -Apply` (sauvegarde vérifiée puis migration).
 5. Vérifier DatabaseMigrations et les tables ClinicPoles, ClinicPoleRoles, ClinicNotifications et Pole*. Relancer l'application pour initialiser les rôles manquants. Utiliser les comptes déjà enregistrés.
 6. `dotnet restore`, `dotnet build -c Release`, `dotnet run`.
-7. Exécuter les scénarios de recette. La machine cloud n'a ni SDK .NET ni accès à l'instance SQL Server Windows; aucune migration sur la base réelle n'a été exécutée dans cette session.
+7. Exécuter les scénarios de recette. La compilation .NET a été vérifiée par GitHub Actions. La machine cloud n'a pas accès à l'instance SQL Server Windows : exécuter le lanceur sur le PC local pour appliquer la migration réelle.
 
 ## Limites du prototype
 Le catalogue de pôles est fixe (l'administrateur peut modifier les descriptions). Les résultats d'examen et prescriptions sont des champs saisis et ne réalisent pas de décision médicale automatisée. Pas d'intégration laboratoire/imagerie externe, dispensation automatisée ou comptabilité réglementaire. Pas d'effacement d'historique. La validation en conditions réelles nécessite compilation, migration de test puis recette des rôles.

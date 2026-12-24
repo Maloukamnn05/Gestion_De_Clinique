@@ -22,3 +22,11 @@ Les tests ci-dessous sont **à exécuter** sur une copie de la base, avec une co
 | Deux sessions modifient la même fiche | La seconde ne remplace pas la version récente |
 | Profil Patient | Aucune donnée médicale interne exposée; conserver et tester le portail patient local après intégration |
 | Design | Comparer chaque écran avec sa maquette d'origine; CSS inchangé |
+
+
+## Validation dédiée de la migration locale
+
+- Lancer `Database/ApplyLocalMigration.ps1` sans `-Apply` : diagnostic lecture seule.
+- Avec une base SQL de test : exécuter la migration deux fois et vérifier la conservation des lignes historiques, des accès patient et tâches locaux. Le workflow `local-migration-check.yml` exécute ce scénario sur SQL Server jetable avec des lignes fictives.
+- Sur le poste de Malak uniquement : après diagnostic, arrêter l'application, lancer avec `-Apply`; vérifier le fichier .bak, le résultat de RESTORE VERIFYONLY, les 17 tables, le marqueur de version et les compteurs.
+- N'exécuter aucune restauration automatique ni script de données démo dans la base réelle.
