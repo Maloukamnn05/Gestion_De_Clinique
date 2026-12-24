@@ -56,12 +56,42 @@ Tout compte de démarrage nouvellement créé doit changer son mot de passe temp
 
 Les clés étrangères protègent les patients et médecins associés à des rendez-vous ; l’écran de suppression d’un patient refuse la suppression si son historique contient des rendez-vous. L’annulation ou le statut manqué libère un créneau. Les index uniques constituent une protection complémentaire contre les doublons concurrents.
 
-## Extension par pôles (branche d'intégration)
+## Migration locale vers les pôles — poste de Malak
 
-Après les scripts initiaux, appliquer la migration additive sur une **copie de test sauvegardée** avant de démarrer cette branche :
+Base existante : `GestionCliniqueDb`. Instance locale habituelle : `Malouka` (authentification Windows). Ne pas réinitialiser la base ni rejouer les scripts de démonstration.
+
+Fermer l’application, ouvrir PowerShell à la racine du projet puis effectuer le diagnostic sans écriture :
 
 ```powershell
-sqlcmd -S Malouka -E -b -f 65001 -i Database/Migrations/20261224_PolesAndOperations.sql
+.\Database\ApplyLocalMigration.ps1 -ServerInstance "Malouka"
 ```
 
-Adapter le nom de serveur à l'instance SQL réellement configurée. Ce script ne supprime ni ne renomme les tables existantes ; il crée les tables Pole*, les paiements, ClinicPoles, ClinicPoleRoles et ClinicNotifications dans une transaction. Le catalogue de 23 fonctions est initialisé par Identity au lancement. Aucun mot de passe de démonstration n'est ajouté par la migration. Consulter docs/Refonte_Poles.md pour l'intégration avec les changements locaux non publiés.
+Le diagnostic vérifie le nom de la base, les tables historiques, les clés de référence et les colonnes de toute table d’extension déjà présente. Il affiche uniquement des compteurs et métadonnées. Si l’instance est nommée, utiliser exactement son nom affiché dans SSMS (ex. `Malouka\SQLEXPRESS`).
+
+Si le diagnostic réussit, appliquer :
+
+```powershell
+.\Database\ApplyLocalMigration.ps1 -ServerInstance "Malouka" -Apply
+```
+
+Le lanceur réalise d’abord une sauvegarde serveur `COPY_ONLY, CHECKSUM` et la vérifie avec `RESTORE VERIFYONLY`. Il conserve le fichier .bak localement, puis exécute la migration SQL transactionnelle. Si la sauvegarde échoue, il n'exécute pas la migration. Si le chemin de sauvegarde par défaut est indisponible, fournir un dossier existant et accessible au compte de service SQL Server : `-BackupDirectory "C:\SQLBackups"`. Aucun .bak, aucune donnée de patient ni mot de passe ne doivent être ajoutés à Git.
+
+En cas de politique d'exécution PowerShell restrictive, utiliser un processus local autorisé ; ne pas modifier la politique globale de la machine. Le script nécessite Windows PowerShell 5.1 et l'accès SQL Windows, sans installation obligatoire de sqlcmd.
+
+Alternative SSMS (sauvegarde manuelle vérifiée au préalable) : sélectionner explicitement `GestionCliniqueDb` dans la liste des bases, exécuter `Migrations/20261224_Preflight_Local.sql`, puis `Migrations/20261224_PolesAndOperations.sql`. Alternative sqlcmd :
+
+```powershell
+sqlcmd -S Malouka -E -d GestionCliniqueDb -b -f 65001 -i Database/Migrations/20261224_Preflight_Local.sql
+sqlcmd -S Malouka -E -d GestionCliniqueDb -b -f 65001 -i Database/Migrations/20261224_PolesAndOperations.sql
+```
+
+La migration crée 17 tables supplémentaires, conserve les données historiques et le portail/tâches locaux, vérifie les rattachements des 23 rôles et peut être rejouée. Une table incompatible ou un conflit de rattachement provoque un arrêt au lieu d'une modification destructive. Les rôles Identity manquants sont initialisés par l'application au lancement.
+
+Vérifier ensuite la connexion locale du projet :
+
+```powershell
+dotnet user-secrets set "ConnectionStrings:ClinicDatabase" "Server=Malouka;Database=GestionCliniqueDb;Trusted_Connection=True;Encrypt=True;TrustServerCertificate=True;"
+dotnet run
+```
+
+Ne configurer cette chaîne que sur le poste local, en remplaçant le nom d'instance par celui vérifié. La configuration Git reste inchangée. Voir docs/Refonte_Poles.md pour l'intégration de la copie locale non publiée. La migration ne fusionne pas automatiquement les changements de code du portail patient.
