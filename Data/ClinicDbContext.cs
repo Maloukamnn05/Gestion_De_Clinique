@@ -18,12 +18,16 @@ public sealed class ClinicDbContext(DbContextOptions<ClinicDbContext> options)
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+        OperationsMapping.Configure(builder);
+        NotificationsService.Configure(builder);
+        builder.Entity<ClinicPoleRecord>().ToTable("ClinicPoles").HasKey(x => x.Code);
 
         builder.Entity<Patient>(entity =>
         {
             entity.ToTable("Patients");
             entity.HasIndex(p => new { p.LastName, p.FirstName });
             entity.Property(p => p.CreatedAtUtc).HasDefaultValueSql("SYSUTCDATETIME()");
+            entity.Property(p => p.AdministrativeNotes).HasMaxLength(1000);
             entity.HasMany(p => p.Appointments).WithOne(a => a.Patient)
                 .HasForeignKey(a => a.PatientId).OnDelete(DeleteBehavior.Restrict);
         });

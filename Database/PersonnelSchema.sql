@@ -4,6 +4,17 @@ SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO
 
+IF OBJECT_ID(N'dbo.DatabaseMigrations', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.DatabaseMigrations
+    (
+        Version nvarchar(80) NOT NULL CONSTRAINT PK_DatabaseMigrations PRIMARY KEY,
+        Description nvarchar(250) NOT NULL,
+        AppliedAtUtc datetime2(7) NOT NULL CONSTRAINT DF_DatabaseMigrations_AppliedAtUtc DEFAULT SYSUTCDATETIME()
+    );
+END;
+GO
+
 IF OBJECT_ID(N'dbo.StaffProfiles', N'U') IS NULL
 BEGIN
     CREATE TABLE dbo.StaffProfiles
@@ -58,4 +69,8 @@ DECLARE @AssistantRole nvarchar(256) = N'Assistant m' + NCHAR(233) + N'dical';
 IF NOT EXISTS (SELECT 1 FROM dbo.AspNetRoles WHERE NormalizedName = UPPER(@AssistantRole))
     INSERT dbo.AspNetRoles (Id, Name, NormalizedName, ConcurrencyStamp)
     VALUES (CONVERT(nvarchar(36), NEWID()), @AssistantRole, UPPER(@AssistantRole), CONVERT(nvarchar(36), NEWID()));
+GO
+
+IF NOT EXISTS (SELECT 1 FROM dbo.DatabaseMigrations WHERE Version = N'003_PersonnelSchema')
+    INSERT dbo.DatabaseMigrations (Version, Description) VALUES (N'003_PersonnelSchema', N'Staff profiles, assistant role and attendance records');
 GO
