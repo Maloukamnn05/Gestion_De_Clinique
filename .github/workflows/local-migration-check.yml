@@ -32,7 +32,7 @@ jobs:
           trap 'docker rm -f clinic-sql-ci >/dev/null 2>&1 || true' EXIT
           sqlcmd=/opt/mssql-tools18/bin/sqlcmd
           if ! docker exec clinic-sql-ci test -x "$sqlcmd"; then sqlcmd=/opt/mssql-tools/bin/sqlcmd; fi
-          run_sql() { docker exec -e SQLCMDPASSWORD="$password" clinic-sql-ci "$sqlcmd" -S localhost -U sa -C -b -f 65001 "$@"; }
+          run_sql() { docker exec -e SQLCMDPASSWORD="$password" clinic-sql-ci "$sqlcmd" -S localhost -U sa -C -I -b -f 65001 "$@"; }
           ready=0
           for attempt in $(seq 1 50); do
             if run_sql -Q 'SELECT 1' >/dev/null 2>&1; then ready=1; break; fi

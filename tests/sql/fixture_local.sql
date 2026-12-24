@@ -1,5 +1,12 @@
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+SET ANSI_PADDING ON;
+SET ANSI_WARNINGS ON;
+SET CONCAT_NULL_YIELDS_NULL ON;
+SET ARITHABORT ON;
+SET NUMERIC_ROUNDABORT OFF;
 IF DB_NAME() <> N'GestionCliniqueDb' THROW 50020, 'Wrong test database', 1;
 INSERT dbo.AspNetUsers(Id,UserName,NormalizedUserName,Email,NormalizedEmail,EmailConfirmed,PhoneNumberConfirmed,TwoFactorEnabled,LockoutEnabled,AccessFailedCount,DisplayName,MustChangePassword)
 VALUES(N'ci-user-1',N'ci@example.test',N'CI@EXAMPLE.TEST',N'ci@example.test',N'CI@EXAMPLE.TEST',1,0,0,0,0,N'Utilisateur fictif CI',0);
