@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Gestion_De_Clinique.Controllers;
 
-[Authorize(Roles = ClinicRoles.Administrator)]
+[Authorize(Roles = ClinicRoles.HrRoles)]
 public sealed class AttendanceController(ClinicDbContext db, UserManager<ClinicUser> users) : Controller
 {
     public async Task<IActionResult> Index(DateOnly? date)
