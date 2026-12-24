@@ -1,0 +1,23 @@
+@model IReadOnlyList<ClinicNotification>
+@{ ViewData["Title"] = "Notifications"; var unread = ViewData["Unread"] is true; var page = (int)(ViewData["Page"] ?? 1); }
+<div class="page-heading"><div><div class="eyebrow">ESPACE PERSONNEL</div><h1>Notifications</h1><p>@ViewData["UnreadCount"] notification(s) non lue(s).</p></div><form asp-action="ReadAll" method="post"><button type="submit" class="btn btn-outline-secondary">Tout marquer comme lu</button></form></div>
+<section class="panel">
+    <div class="list-toolbar"><h2 class="panel-title">Votre boîte de notifications</h2><div class="d-flex gap-2"><a class="btn @(unread ? "btn-outline-secondary" : "btn-primary")" asp-action="Index" asp-route-unread="false">Toutes</a><a class="btn @(unread ? "btn-primary" : "btn-outline-secondary")" asp-action="Index" asp-route-unread="true">Non lues</a></div></div>
+    @if (Model.Count == 0) { <div class="empty-state">Vous n’avez aucune notification dans cette vue.</div> }
+    @foreach (var item in Model)
+    {
+        var definition = OperationCatalog.Find(item.ModuleKey);
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 border-bottom py-3">
+            <div><span class="primary-text">@item.Title</span><span class="secondary-text">@item.Message</span><small>@item.CreatedAtUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</small></div>
+            <div class="d-flex align-items-center gap-2">
+            @if (definition?.CanRead(User) == true) { <a class="btn btn-sm btn-outline-secondary" asp-controller="Operations" asp-action="Index" asp-route-module="@definition.Key">Ouvrir</a> }
+            @if (item.ModuleKey == "appointments" && (ClinicRoles.IsDoctor(User) || User.IsInRole(ClinicRoles.Secretary) || ClinicRoles.IsCare(User))) { <a class="btn btn-sm btn-outline-secondary" asp-controller="Appointments" asp-action="Index">Agenda</a> }
+            @if (item.ReadAtUtc is null)
+            {
+                <span class="status-pill status-planned">Non lue</span><form asp-action="Read" asp-route-id="@item.Id" method="post"><button class="btn btn-sm btn-outline-secondary" type="submit">Marquer comme lue</button></form>
+            } else { <span class="status-pill status-confirmed">Lue</span> }
+            </div>
+        </div>
+    }
+    <div class="d-flex gap-2 mt-3">@if (page > 1) { <a class="btn btn-outline-secondary" asp-action="Index" asp-route-page="@(page-1)" asp-route-unread="@unread">Précédent</a> } @if (ViewData["HasNext"] is true) { <a class="btn btn-outline-secondary" asp-action="Index" asp-route-page="@(page+1)" asp-route-unread="@unread">Suivant</a> }</div>
+</section>
