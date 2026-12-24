@@ -1,104 +1,114 @@
-# Gestion de clinique — Clinique EMSI
+# Clinique EMSI — Gestion d'une clinique
 
-Application web de gestion de clinique réalisée en ASP.NET Core MVC et SQL Server dans le cadre du projet .NET de la classe **4IIR-19**.
+Projet académique de la classe **4IIR-19** (année 2026–2027) · Malak Manni et Soumia Elorf.
 
-| Élément | Valeur |
+Application web ASP.NET Core MVC, Entity Framework Core, ASP.NET Core Identity et SQL Server. L'objectif est d'organiser la clinique par pôles, centraliser les parcours de gestion et limiter les accès selon les fonctions.
+
+> **Quel code utiliser ?** La version intégrée de référence est [`sprint-mvp-malak`](https://github.com/Maloukamnn05/Gestion_De_Clinique/tree/sprint-mvp-malak), avec [`refonte-poles-malak`](https://github.com/Maloukamnn05/Gestion_De_Clinique/tree/refonte-poles-malak) comme branche de revue. `develop` reste l'intégration historique et `master` la version stable historique tant que les PR ne sont pas fusionnées. Les branches fonctionnelles sont des jalons cumulatifs : elles ne contiennent pas toutes la refonte finale. Consulter leur README dédié ci-dessous. Ce README commun ne signifie pas que toutes les fonctionnalités sont disponibles dans chaque branche.
+
+## Périmètre et organisation
+
+| Pôle / espace | Finalité |
 |---|---|
-| Équipe | Manni Malak et Elorf Soumia |
-| Échéance | 31 décembre 2026 |
-| Données d’exemple | Fictives |
+| Administratif | Comptes, personnel, pointage, plannings et gardes |
+| Direction | Pilotage et indicateurs |
+| Médical | Consultations, dossiers, prescriptions, laboratoire, radiologie et bloc opératoire |
+| Soins | Hospitalisations, chambres et lits, urgences et assistance médicale |
+| Financier | Facturation, paiements et assurances |
+| Médico-technique | Pharmacie, équipements, fournisseurs et maintenance |
+| Espace patients | Accès utilisateur individuel ; réintégration du portail patient local à valider |
 
-## Fonctionnalités
+La version intégrée cible **21 modules fonctionnels**, dont **13 modules métier complémentaires** : prescriptions, hospitalisations, chambres/lits, urgences, laboratoire, radiologie, pharmacie, bloc opératoire, équipements, fournisseurs, facturation/paiements, assurances et plannings. Le catalogue comporte **7 pôles et 23 rôles**. Notifications privées et profil utilisateur sont transversaux. L'application utilise exclusivement des données de démonstration fictives dans le cadre académique.
 
-- Gestion des patients, médecins, rendez-vous et dossiers médicaux.
-- Authentification ASP.NET Core Identity avec les rôles Administrateur, Médecin, Secrétaire/Réceptionniste et Assistant médical.
-- Vérification des rôles au niveau des contrôleurs et changement obligatoire du mot de passe temporaire à la première connexion.
-- Espace administrateur avec des pages distinctes pour le tableau de bord, les comptes, les premières connexions, les comptes désactivés, les fiches du personnel et le pointage.
-- Fiches du personnel avec fonction, date d’entrée, contrat et spécialité des médecins.
-- Pointage par personne et par date : présent, en retard, absent ou en congé, avec heures d’arrivée et de départ.
-- Interface responsive avec une navigation et des accès adaptés au rôle.
+## Architecture
 
-## Répartition du travail
+- `Controllers/` : règles métier, autorisations, validation et orchestration.
+- `Models/` : entités et relations.
+- `Data/` : DbContext, catalogue de rôles et pôles, mapping SQL Server et initialisation Identity.
+- `ViewModels/` : modèles dédiés aux formulaires et affichages.
+- `Views/`, `ViewComponents/` et `wwwroot/` : interface Razor, navigation, composants et ressources statiques ; CSS d'origine conservés lors de la refonte.
+- `Database/` : schéma initial, migrations SQL transactionnelles et guide de migration locale.
+- `docs/`, `tests/`, `.github/workflows/` : conception, recette et automatisation des vérifications.
 
-| Membre | Responsabilités principales |
-|---|---|
-| **Manni Malak** | Modèle de données SQL Server et Entity Framework Core, Identity et rôles, authentification et changement de mot de passe, contrôleurs métier, fiches RH et règles de pointage. |
-| **Elorf Soumia** | Maquettes et cohérence visuelle, vues MVC et navigation par rôle, adaptation mobile, revue des parcours utilisateur, documentation et préparation de la démonstration. |
+Flux : navigateur → contrôleur MVC → validation et autorisation côté serveur → Entity Framework Core → SQL Server → vue Razor. Identity gère les comptes et les rôles. La sélection pôle → rôle → identifiants ne remplace pas le contrôle des droits côté serveur. Les nouvelles tables sont préfixées `Pole` ; les notifications individuelles sont rattachées à l'utilisateur.
 
-Les deux membres réalisent ensemble l’intégration, les revues croisées et la validation des parcours avant la remise.
+## Branches, responsabilités et suivi
 
-## Sprints jusqu’à la remise
+Chaque branche dispose de son guide README détaillé (périmètre, chemins réels du jalon, état, procédure locale et critères d'acceptation). Les issues restent ouvertes jusqu'à la validation des tâches.
 
-Charge prévue : **3 heures par jour et par membre**. Les heures ci-dessous sont des estimations de travail projet, pas des heures de présence en clinique.
+| Branche | Responsable | Périmètre | Guide et issue |
+|---|---|---|---|
+| [`base-donnees-malak`](https://github.com/Maloukamnn05/Gestion_De_Clinique/tree/base-donnees-malak) | Malak Manni | Migration SQL locale et intégrité du schéma | [README](docs/branches/base-donnees-malak/README.md) · [#4](https://github.com/Maloukamnn05/Gestion_De_Clinique/issues/4) |
+| [`authentification-malak`](https://github.com/Maloukamnn05/Gestion_De_Clinique/tree/authentification-malak) | Malak Manni | Connexion et sélection pôle → rôle → identifiants | [README](docs/branches/authentification-malak/README.md) · [#2](https://github.com/Maloukamnn05/Gestion_De_Clinique/issues/2) |
+| [`gestion-comptes-malak`](https://github.com/Maloukamnn05/Gestion_De_Clinique/tree/gestion-comptes-malak) | Malak Manni | Administration des comptes et rattachement aux pôles | [README](docs/branches/gestion-comptes-malak/README.md) · [#1](https://github.com/Maloukamnn05/Gestion_De_Clinique/issues/1) |
+| [`gestion-personnel-malak`](https://github.com/Maloukamnn05/Gestion_De_Clinique/tree/gestion-personnel-malak) | Malak Manni | Gestion du personnel et rattachement organisationnel | [README](docs/branches/gestion-personnel-malak/README.md) · [#3](https://github.com/Maloukamnn05/Gestion_De_Clinique/issues/3) |
+| [`pointage-malak`](https://github.com/Maloukamnn05/Gestion_De_Clinique/tree/pointage-malak) | Malak Manni | Pointage, présence et contrôles RH | [README](docs/branches/pointage-malak/README.md) · [#7](https://github.com/Maloukamnn05/Gestion_De_Clinique/issues/7) |
+| [`modules-metier-malak`](https://github.com/Maloukamnn05/Gestion_De_Clinique/tree/modules-metier-malak) | Malak Manni | 13 modules complémentaires et paiements | [README](docs/branches/modules-metier-malak/README.md) · [#5](https://github.com/Maloukamnn05/Gestion_De_Clinique/issues/5) |
+| [`patients-rendez-vous-soumia`](https://github.com/Maloukamnn05/Gestion_De_Clinique/tree/patients-rendez-vous-soumia) | Soumia Elorf | Parcours patients et rendez-vous avec droits contextualisés | [README](docs/branches/patients-rendez-vous-soumia/README.md) · [#6](https://github.com/Maloukamnn05/Gestion_De_Clinique/issues/6) |
+| [`dossiers-medicaux-soumia`](https://github.com/Maloukamnn05/Gestion_De_Clinique/tree/dossiers-medicaux-soumia) | Soumia Elorf | Accès sécurisé aux dossiers et consultations | [README](docs/branches/dossiers-medicaux-soumia/README.md) · [#8](https://github.com/Maloukamnn05/Gestion_De_Clinique/issues/8) |
+| [`interface-soumia`](https://github.com/Maloukamnn05/Gestion_De_Clinique/tree/interface-soumia) | Soumia Elorf | Cohérence des interfaces et des maquettes | [README](docs/branches/interface-soumia/README.md) · [#12](https://github.com/Maloukamnn05/Gestion_De_Clinique/issues/12) |
+| [`navigation-par-role-soumia`](https://github.com/Maloukamnn05/Gestion_De_Clinique/tree/navigation-par-role-soumia) | Soumia Elorf | Navigation par pôle et contrôle des autorisations | [README](docs/branches/navigation-par-role-soumia/README.md) · [#10](https://github.com/Maloukamnn05/Gestion_De_Clinique/issues/10) |
+| [`tableau-bord-notifications-soumia`](https://github.com/Maloukamnn05/Gestion_De_Clinique/tree/tableau-bord-notifications-soumia) | Soumia Elorf | Tableaux de bord, statistiques et notifications privées | [README](docs/branches/tableau-bord-notifications-soumia/README.md) · [#11](https://github.com/Maloukamnn05/Gestion_De_Clinique/issues/11) |
+| [`experience-utilisateurs-malak`](https://github.com/Maloukamnn05/Gestion_De_Clinique/tree/experience-utilisateurs-malak) | Malak Manni | Profil personnel et expérience de tous les utilisateurs | [README](docs/branches/experience-utilisateurs-malak/README.md) · [#9](https://github.com/Maloukamnn05/Gestion_De_Clinique/issues/9) |
+| [`documentation-soumia`](https://github.com/Maloukamnn05/Gestion_De_Clinique/tree/documentation-soumia) | Soumia Elorf | Documentation technique, UML et dossier de validation | [README](docs/branches/documentation-soumia/README.md) · [#13](https://github.com/Maloukamnn05/Gestion_De_Clinique/issues/13) |
+| [`sprint-mvp-malak`](https://github.com/Maloukamnn05/Gestion_De_Clinique/tree/sprint-mvp-malak) | Malak Manni | Version intégrée du MVP et recette de bout en bout | [README](docs/branches/sprint-mvp-malak/README.md) · [#16](https://github.com/Maloukamnn05/Gestion_De_Clinique/issues/16) |
+| [`refonte-poles-malak`](https://github.com/Maloukamnn05/Gestion_De_Clinique/tree/refonte-poles-malak) | Malak Manni | Revue transversale de la refonte par pôles | [README](docs/branches/refonte-poles-malak/README.md) · [#15](https://github.com/Maloukamnn05/Gestion_De_Clinique/issues/15) |
+| [`develop`](https://github.com/Maloukamnn05/Gestion_De_Clinique/tree/develop) | Malak Manni & Soumia Elorf | Intégration des branches fonctionnelles dans develop | [README](docs/branches/develop/README.md) · [#14](https://github.com/Maloukamnn05/Gestion_De_Clinique/issues/14) |
+| [`master`](https://github.com/Maloukamnn05/Gestion_De_Clinique/tree/master) | Malak Manni & Soumia Elorf | Préparation de la livraison stable | [README](docs/branches/master/README.md) · [#17](https://github.com/Maloukamnn05/Gestion_De_Clinique/issues/17) |
 
-| Période | Jours / charge par membre | Manni Malak | Elorf Soumia | Livrable de la semaine |
-|---|---:|---|---|---|
-| **14–20 décembre 2026** | 5 jours · 15 h chacune | Vérifier le schéma SQL, les relations RH, les rôles, les règles d’accès et la configuration de démarrage sur une base propre. | Parcourir les pages administrateur séparées, améliorer les formulaires et tableaux personnel/pointage, vérifier les affichages responsives. | Base reproductible et parcours RH cohérents. |
-| **21–27 décembre 2026** | 5 jours · 15 h chacune | Valider les cas limites du pointage, les dates, contrats, spécialités, désactivation et réactivation des comptes. Corriger les règles métier et la persistance. | Revue des parcours par rôle (administrateur, médecin, secrétaire et assistant médical), cohérence des messages, labels et états vides. | Parcours par rôle relus et données de démonstration cohérentes. |
-| **28–31 décembre 2026** | 4 jours · 12 h chacune | Intégration finale, corrections bloquantes, vérification d’installation et instructions de base de données. | Revue d’interface finale, README et cahier des charges, scénario de démonstration et préparation de la remise. | Version intégrée prête pour la remise du **31 décembre 2026**. |
+## Installation et développement local (version intégrée uniquement)
 
-**Total planifié : 14 jours et 42 heures par membre.** Les travaux de chaque sprint sont partagés lors de la revue hebdomadaire et les écarts sont notés avant de commencer le sprint suivant.
+**Prérequis :** Visual Studio Community / SDK .NET 10, SQL Server, SSMS, Windows PowerShell 5.1 et Git.
 
-## Technologies et prérequis
-
-- Visual Studio Community avec le SDK .NET 10.
-- SQL Server et SQL Server Management Studio (SSMS).
-- Git pour le travail collaboratif.
-
-## Installation locale
-
-1. Cloner le dépôt puis ouvrir `Gestion_De_Clinique.slnx` dans Visual Studio.
-2. Depuis le dossier du projet, créer ou mettre à niveau la base SQL Server :
-
+1. Cloner le dépôt ou récupérer la branche intégrée depuis Git. Préserver les changements non publiés : ne pas écraser une copie de travail contenant le portail patient ou les tâches locales.
+2. Ouvrir `Gestion_De_Clinique.slnx`. Vérifier l'instance SQL Server et la base `GestionCliniqueDb`.
+3. Pour **une base existante**, arrêter l'application puis suivre [le guide de migration locale](https://github.com/Maloukamnn05/Gestion_De_Clinique/blob/sprint-mvp-malak/Database/README.md). Ne pas relancer les scripts de démonstration ou réinitialiser la base.
+   
    ```powershell
-   sqlcmd -S localhost -E -b -i Database/InitialSchema.sql
-   sqlcmd -S localhost -E -b -i Database/IdentitySchema.sql
-   sqlcmd -S localhost -E -b -i Database/PersonnelSchema.sql
+   .\Database\ApplyLocalMigration.ps1 -ServerInstance "Malouka"
+   # Appliquer uniquement après le diagnostic réussi et l'arrêt de l'application :
+   .\Database\ApplyLocalMigration.ps1 -ServerInstance "Malouka" -Apply
    ```
 
-3. Vérifier `ConnectionStrings:ClinicDatabase` dans `appsettings.json` et adapter le nom de l’instance SQL Server si nécessaire.
-4. Configurer les secrets locaux avec `dotnet user-secrets set`. L’identifiant User Secrets du projet est déjà défini dans le fichier `.csproj`. Chaque membre conserve ses propres mots de passe de démonstration localement ; ne les ajoutez ni au README ni à Git.
-5. Restaurer les packages puis lancer le projet avec le profil HTTPS de Visual Studio.
+   Le lanceur effectue un diagnostic lecture seule, une sauvegarde COPY_ONLY vérifiée et une migration transactionnelle. Adapter le nom d'instance au nom réellement affiché dans SSMS. Les données de la base ne sont pas stockées sur GitHub.
+4. Pour une **nouvelle base de test vide**, exécuter les scripts initiaux dans l'ordre décrit dans le guide Database, puis la migration. N'ajouter que des données fictives ; le script de démonstration est facultatif et ne doit pas être appliqué sur une base réelle.
+5. Configurer localement la chaîne `ConnectionStrings:ClinicDatabase` via .NET User Secrets. Exemple pour une instance Windows locale vérifiée :
+   
+   ```powershell
+   dotnet user-secrets set "ConnectionStrings:ClinicDatabase" "Server=Malouka;Database=GestionCliniqueDb;Trusted_Connection=True;Encrypt=True;TrustServerCertificate=True;"
+   dotnet restore
+   dotnet build -c Release
+   dotnet run
+   ```
 
-Les scripts SQL sont additifs et peuvent être rejoués pour préparer une base. `InitialSchema.sql` crée les tables métier ; les deux autres scripts ajoutent Identity, les rôles et les tables RH/pointage.
+   Chaque membre utilise sa propre instance et ses propres secrets. Les identifiants et mots de passe ne doivent jamais être ajoutés à Git. Les sections Bootstrap historiques (`AdminBootstrap`, `DoctorBootstrap`, `SecretaryBootstrap`, `MedicalAssistantBootstrap` et variantes) sont configurées localement si nécessaires. Après création de compte temporaire, vérifier le changement obligatoire de mot de passe.
 
-## Secrets et comptes de démonstration
+## Validation et état de la refonte
 
-ASP.NET Core User Secrets stocke les mots de passe hors du dépôt. Pour chaque compte de démonstration créé au démarrage, configurer localement son e-mail et son mot de passe temporaire. La section administrateur utilise `AdminBootstrap:Email` et `AdminBootstrap:Password`. Les sections personnel sont `DoctorBootstrap`, `DoctorSecondBootstrap`, `SecretaryBootstrap`, `SecretarySecondBootstrap` et `MedicalAssistantBootstrap` ; pour un profil du personnel, ajouter `Email`, `Password`, `FirstName`, `LastName`, `JoinedAt` (`AAAA-MM-JJ`) et `ContractType`. Un profil médecin requiert également `Specialty`. Les mots de passe doivent comporter au moins 10 caractères, avec majuscule, minuscule, chiffre et symbole.
+| Contrôle | Dernier résultat vérifié avant mise à jour documentaire |
+|---|---|
+| Vérifications structurelles des 7 pôles / 23 rôles / 17 tables | Réussies |
+| Compilation .NET Release | [Réussie](https://github.com/Maloukamnn05/Gestion_De_Clinique/actions/runs/51562082402) |
+| Migration SQL Server sur base jetable, exécutée deux fois | [Réussie](https://github.com/Maloukamnn05/Gestion_De_Clinique/actions/runs/51562082339) |
+| Migration sur SQL Server Windows de Malak | À exécuter après sauvegarde et diagnostic |
+| Recette visuelle et fonctionnelle de tous les profils | À effectuer sur l'application locale |
+| Rapprochement du portail patient local non publié | À vérifier avant la livraison |
 
-Exemple de configuration locale de l’administrateur — remplacer la valeur illustrative du mot de passe et ne jamais la committer :
+Résultats associés au commit de code `8943d77`, pas à une recette complète du poste Windows. Consulter les contrôles courants sur [GitHub Actions](https://github.com/Maloukamnn05/Gestion_De_Clinique/actions).
 
 ```powershell
-dotnet user-secrets set "AdminBootstrap:Email" "admin@clinique.local"
-dotnet user-secrets set "AdminBootstrap:Password" "<mot-de-passe-temporaire-local>"
-dotnet user-secrets set "AdminBootstrap:DisplayName" "Administratrice"
+python tests/check_poles.py
+dotnet restore
+dotnet build Gestion_De_Clinique.csproj --no-restore -c Release
 ```
 
-Les comptes nouvellement créés doivent changer leur mot de passe à leur première connexion. Utiliser uniquement des données fictives pour la démonstration.
+Voir [les scénarios de recette](https://github.com/Maloukamnn05/Gestion_De_Clinique/blob/sprint-mvp-malak/docs/Validation/Recette_Poles.md), [la refonte par pôles](https://github.com/Maloukamnn05/Gestion_De_Clinique/blob/sprint-mvp-malak/docs/Refonte_Poles.md), [le suivi des sprints](https://github.com/Maloukamnn05/Gestion_De_Clinique/blob/sprint-mvp-malak/docs/Suivi_Sprints.md) et [les modèles UML](https://github.com/Maloukamnn05/Gestion_De_Clinique/blob/sprint-mvp-malak/docs/UML/README.md).
 
-## Base de données
+## Collaboration et intégration GitHub
 
-Les scripts, détails des tables et règles d’accès sont décrits dans [`Database/README.md`](Database/README.md). Le schéma comprend les patients, médecins, rendez-vous, consultations, utilisateurs et rôles Identity, profils du personnel et pointages. Les données d’une instance SQL locale ne sont pas synchronisées par Git ; chaque collaboratrice initialise sa propre base à partir des scripts.
+- Les branches fonctionnelles ouvrent leurs PR vers `develop`. La version stable sera revue par une PR `develop → master` après la recette et l'intégration.
+- Les branches sont des jalons cumulatifs. Plusieurs PR peuvent donc contenir des commits déjà présents dans une autre PR. Examiner les dépendances et ne pas fusionner indépendamment des changements redondants. `sprint-mvp-malak` est le candidat complet à privilégier pour la revue intégrée.
+- Les deux membres effectuent une revue croisée, selon [CODEOWNERS](https://github.com/Maloukamnn05/Gestion_De_Clinique/blob/sprint-mvp-malak/.github/CODEOWNERS). Les issues décrivent les manipulations, preuves et critères à terminer. L'ouverture d'une PR ne signifie pas que les tests locaux ont été réalisés.
+- Ne jamais publier de mot de passe, de chaîne contenant des secrets, de fichier .bak, de données médicales réelles ni de répertoires bin/obj.
 
-## Collaboration GitHub
-
-- Dépôt privé partagé avec les deux membres de l’équipe.
-- La branche principale est `master`. Les branches de travail sont réparties par fonctionnalité :
-
-  | Branche | Responsable | Périmètre |
-  |---|---|---|
-  | `base-donnees-malak` | Manni Malak | Schéma SQL, relations, scripts de création et configuration de la base (travail déjà réalisé). |
-  | `authentification-malak` | Manni Malak | Connexion, changement obligatoire du mot de passe, verrouillage et règles d’accès par rôle (`AccountController`, `Program.cs`, `Data/`). |
-  | `gestion-comptes-malak` | Manni Malak | Création et administration des comptes, rôles, premiers accès et comptes désactivés (`UsersController`, `Views/Users/`). |
-  | `gestion-personnel-malak` | Manni Malak | Profils du personnel, contrats, dates d’entrée et spécialités (`PersonnelController`, `Models/StaffProfile.cs`). |
-  | `pointage-malak` | Manni Malak | Présences, retards, absences, congés et heures d’arrivée/de départ (`AttendanceController`, `Models/AttendanceRecord.cs`). |
-  | `interface-soumia` | Elorf Soumia | Palette, identité visuelle, responsive et cohérence des vues (`wwwroot/css/`, vues partagées). |
-  | `navigation-par-role-soumia` | Elorf Soumia | Barre latérale, navigation et accès visibles selon le rôle (`Views/Shared/`). |
-  | `patients-rendez-vous-soumia` | Elorf Soumia | Parcours et écrans de gestion des patients et rendez-vous (`Views/Patients/`, `Views/Appointments/`). |
-  | `dossiers-medicaux-soumia` | Elorf Soumia | Parcours de consultation des dossiers médicaux (`Views/MedicalRecords/`, `Views/Consultations/`). |
-  | `tableau-bord-notifications-soumia` | Elorf Soumia | Tableau de bord, notifications et retours visuels (`Views/Dashboard/`, `ViewComponents/`). |
-  | `documentation-soumia` | Elorf Soumia | README, cahier des charges, procédure d’installation et préparation de la démonstration. |
-
-- Ces branches partent toutes du même état fonctionnel actuel : les modules existants sont déjà présents dans le projet et ne sont pas dupliqués ni retirés de `master`. Chaque membre poursuit les corrections et améliorations du périmètre indiqué sur sa branche, puis ouvre une pull request vers `master`.
-- Ne pas committer de mots de passe, de clés, de paramètres personnels, de fichiers `bin/` ou `obj/`.
-- Décrire dans chaque pull request les écrans ou règles concernés et le mode de vérification.
+**Date de remise de référence : 31 décembre 2026.** Le calendrier initial de travail reste documenté dans le suivi des sprints. Le projet est pédagogique, non destiné à une exploitation clinique réelle sans validation réglementaire et organisationnelle.
