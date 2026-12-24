@@ -55,3 +55,13 @@ Les autorisations sont vérifiées côté serveur. L’administrateur gère les 
 Tout compte de démarrage nouvellement créé doit changer son mot de passe temporaire à sa première connexion. La règle de mot de passe exige 10 caractères minimum, avec majuscule, minuscule, chiffre et symbole. Le prototype académique n’est pas conçu ni autorisé pour stocker de véritables données médicales.
 
 Les clés étrangères protègent les patients et médecins associés à des rendez-vous ; l’écran de suppression d’un patient refuse la suppression si son historique contient des rendez-vous. L’annulation ou le statut manqué libère un créneau. Les index uniques constituent une protection complémentaire contre les doublons concurrents.
+
+## Extension par pôles (branche d'intégration)
+
+Après les scripts initiaux, appliquer la migration additive sur une **copie de test sauvegardée** avant de démarrer cette branche :
+
+```powershell
+sqlcmd -S Malouka -E -b -f 65001 -i Database/Migrations/20261224_PolesAndOperations.sql
+```
+
+Adapter le nom de serveur à l'instance SQL réellement configurée. Ce script ne supprime ni ne renomme les tables existantes ; il crée les tables Pole*, les paiements, ClinicPoles, ClinicPoleRoles et ClinicNotifications dans une transaction. Le catalogue de 23 fonctions est initialisé par Identity au lancement. Aucun mot de passe de démonstration n'est ajouté par la migration. Consulter docs/Refonte_Poles.md pour l'intégration avec les changements locaux non publiés.

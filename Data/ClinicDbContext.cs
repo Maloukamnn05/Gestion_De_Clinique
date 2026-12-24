@@ -18,6 +18,9 @@ public sealed class ClinicDbContext(DbContextOptions<ClinicDbContext> options)
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+        OperationsMapping.Configure(builder);
+        NotificationsService.Configure(builder);
+        builder.Entity<ClinicPoleRecord>().ToTable("ClinicPoles").HasKey(x => x.Code);
 
         builder.Entity<Patient>(entity =>
         {
