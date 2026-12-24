@@ -1,0 +1,4 @@
+@model IReadOnlyList<StatisticRow>
+@{ ViewData["Title"] = "Statistiques"; }
+<div class="page-heading"><div><div class="eyebrow">PILOTAGE</div><h1>Statistiques</h1><p>Indicateurs disponibles selon vos autorisations.</p></div></div>
+<div class="row g-3">@foreach (var item in Model) { <div class="col-6 col-lg-4 col-xl-3"><div class="stat-card"><span class="stat-label">@item.Label</span><div class="stat-value">@item.Count</div></div></div> }</div>
