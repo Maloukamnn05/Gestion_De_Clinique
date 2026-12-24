@@ -10,6 +10,17 @@ SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO
 
+IF OBJECT_ID(N'dbo.DatabaseMigrations', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.DatabaseMigrations
+    (
+        Version nvarchar(80) NOT NULL CONSTRAINT PK_DatabaseMigrations PRIMARY KEY,
+        Description nvarchar(250) NOT NULL,
+        AppliedAtUtc datetime2(7) NOT NULL CONSTRAINT DF_DatabaseMigrations_AppliedAtUtc DEFAULT SYSUTCDATETIME()
+    );
+END;
+GO
+
 IF OBJECT_ID(N'dbo.Patients', N'U') IS NULL
 BEGIN
     CREATE TABLE dbo.Patients
@@ -21,10 +32,15 @@ BEGIN
         Phone        nvarchar(30) NULL,
         Email        nvarchar(254) NULL,
         Address      nvarchar(250) NULL,
+        AdministrativeNotes nvarchar(1000) NULL,
         CreatedAtUtc datetime2(7) NOT NULL CONSTRAINT DF_Patients_CreatedAtUtc DEFAULT (SYSUTCDATETIME())
     );
     CREATE INDEX IX_Patients_LastName_FirstName ON dbo.Patients(LastName, FirstName);
 END;
+GO
+
+IF COL_LENGTH(N'dbo.Patients', N'AdministrativeNotes') IS NULL
+    ALTER TABLE dbo.Patients ADD AdministrativeNotes nvarchar(1000) NULL;
 GO
 
 IF OBJECT_ID(N'dbo.Doctors', N'U') IS NULL
@@ -92,4 +108,8 @@ BEGIN
         CONSTRAINT UQ_Consultations_AppointmentId UNIQUE (AppointmentId)
     );
 END;
+GO
+
+IF NOT EXISTS (SELECT 1 FROM dbo.DatabaseMigrations WHERE Version = N'001_InitialSchema')
+    INSERT dbo.DatabaseMigrations (Version, Description) VALUES (N'001_InitialSchema', N'Initial clinic entities and scheduling constraints');
 GO

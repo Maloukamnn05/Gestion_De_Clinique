@@ -1,0 +1,20 @@
+@startuml
+title Clinique EMSI — Diagramme de déploiement
+skinparam shadowing false
+node "Poste utilisateur" as Client {
+  artifact "Navigateur Web\n(Chrome / Edge)" as Browser
+}
+node "Poste de développement / serveur local" as Host {
+  node ".NET 10 / ASP.NET Core" as Runtime {
+    artifact "Gestion_De_Clinique.dll\nApplication MVC" as App
+  }
+}
+database "SQL Server local\nGestionCliniqueDb" as DB
+Browser --> App : HTTPS localhost:7070\n(profil https de développement)
+App --> DB : SQL Server / EF Core\nAuthentification Windows
+note bottom of Host
+Les comptes de démonstration sont configurés
+localement avec .NET User Secrets.
+Les secrets ne sont pas versionnés dans Git.
+end note
+@enduml

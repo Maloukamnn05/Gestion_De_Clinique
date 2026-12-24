@@ -1,0 +1,22 @@
+@model DashboardViewModel
+@{ ViewData["Title"] = "Espace médecin"; }
+<div class="page-heading">
+    <div><div class="eyebrow">ESPACE MÉDECIN</div><h1>Bonjour, Dr @(User.FindFirst("DisplayName")?.Value ?? User.Identity?.Name)</h1><p>Votre agenda et votre activité de consultation.</p></div>
+    <a asp-controller="Appointments" asp-action="Index" class="btn btn-primary">Voir mon agenda</a>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-4"><div class="stat-card"><span class="stat-label">Mes rendez-vous aujourd’hui</span><div class="stat-value">@Model.TodayAppointmentCount</div></div></div>
+    <div class="col-6 col-xl-4"><div class="stat-card"><span class="stat-label">Mes consultations enregistrées</span><div class="stat-value">@Model.ConsultationCount</div></div></div>
+    <div class="col-12 col-xl-4"><div class="stat-card"><span class="stat-label">Patients dans la clinique</span><div class="stat-value">@Model.PatientCount</div></div></div>
+</div>
+<div class="row g-3">
+    <div class="col-12 col-xl-8"><section class="panel h-100"><div class="d-flex justify-content-between align-items-start mb-3"><div><h2 class="panel-title">Mon prochain agenda</h2><div class="panel-subtitle">Rendez-vous attribués à votre profil</div></div><a asp-controller="Appointments" asp-action="Index" class="btn btn-sm btn-outline-secondary">Tout afficher</a></div>
+    @if (Model.UpcomingAppointments.Count == 0) { <div class="empty-state">Aucun rendez-vous à venir dans votre agenda.</div> }
+    else { <div class="table-responsive"><table class="table soft-table"><thead><tr><th>Patient</th><th>Motif</th><th>Date et heure</th><th>Statut</th><th></th></tr></thead><tbody>@foreach (var item in Model.UpcomingAppointments) { <tr><td><span class="primary-text">@item.Patient?.FirstName @item.Patient?.LastName</span></td><td>@item.Reason</td><td>@item.StartsAt.ToString("dd/MM/yyyy · HH:mm")</td><td><span class="status-pill status-@item.Status.ToString().ToLowerInvariant()">@ClinicText.AppointmentStatusLabel(item.Status)</span></td><td class="text-nowrap"><a asp-controller="MedicalRecords" asp-action="Details" asp-route-patientId="@item.PatientId" class="btn btn-sm btn-outline-primary">Dossier</a>@if (item.Consultation is null && item.Status != AppointmentStatus.Cancelled && item.Status != AppointmentStatus.Missed) { <a asp-controller="Consultations" asp-action="Create" asp-route-appointmentId="@item.Id" class="btn btn-sm btn-outline-secondary ms-1">Compte rendu</a> }</td></tr> }</tbody></table></div> }
+    </section></div>
+    <div class="col-12 col-xl-4"><section class="panel h-100"><h2 class="panel-title">Outils médicaux</h2><div class="panel-subtitle mb-3">Accès direct aux tâches de consultation</div><div class="d-grid gap-2">
+        <a asp-controller="Appointments" asp-action="Index" class="quick-link"><span class="stat-symbol blue">✚</span><span><strong>Comptes rendus</strong><small>Créer depuis un rendez-vous</small></span><b>→</b></a>
+        <a asp-controller="MedicalRecords" asp-action="Index" class="quick-link"><span class="stat-symbol">▤</span><span><strong>Dossiers médicaux</strong><small>Consulter les informations autorisées</small></span><b>→</b></a>
+        <a asp-controller="Patients" asp-action="Index" class="quick-link"><span class="stat-symbol gold">◎</span><span><strong>Répertoire patients</strong><small>Rechercher un patient</small></span><b>→</b></a>
+    </div><div class="privacy-note mt-4"><strong>Confidentialité médicale</strong><span>Consultez uniquement les dossiers nécessaires à la prise en charge.</span></div></section></div>
+</div>

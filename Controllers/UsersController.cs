@@ -52,7 +52,7 @@ public sealed class UsersController(UserManager<ClinicUser> users, RoleManager<I
     [HttpGet]
     public async Task<IActionResult> Create()
     {
-        ViewBag.Roles = await roles.Roles.Select(r => r.Name!).OrderBy(n => n).ToListAsync();
+        ViewBag.Roles = await roles.Roles.Where(r => r.Name != ClinicRoles.Patient).Select(r => r.Name!).OrderBy(n => n).ToListAsync();
         ViewBag.ContractTypes = ClinicContractTypes.All;
         return View(new UserCreateViewModel());
     }
@@ -61,18 +61,20 @@ public sealed class UsersController(UserManager<ClinicUser> users, RoleManager<I
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(UserCreateViewModel model)
     {
-        var availableRoles = await roles.Roles.Select(r => r.Name!).ToListAsync();
+        var availableRoles = await roles.Roles.Where(r => r.Name != ClinicRoles.Patient).Select(r => r.Name!).ToListAsync();
         ViewBag.Roles = availableRoles;
         ViewBag.ContractTypes = ClinicContractTypes.All;
-        if (!availableRoles.Contains(model.Role))
+        if (!availableRoles.Contains(model.Role) || !ClinicPoles.All.Any(p => p.Code == model.Pole && p.Roles.Contains(model.Role)))
             ModelState.AddModelError(nameof(model.Role), "Sélectionnez un rôle valide.");
+        if (model.Role == ClinicRoles.Patient)
+            ModelState.AddModelError(nameof(model.Role), "Créez un accès patient depuis le portail patient de la version locale.");
         if (ClinicRoles.StaffRoles.Contains(model.Role))
         {
             if (model.JoinedAt > DateOnly.FromDateTime(DateTime.Today))
                 ModelState.AddModelError(nameof(model.JoinedAt), "La date d’entrée ne peut pas être dans le futur.");
             if (!ClinicContractTypes.All.Contains(model.ContractType))
                 ModelState.AddModelError(nameof(model.ContractType), "Sélectionnez un type de contrat valide.");
-            if (model.Role == ClinicRoles.Doctor && string.IsNullOrWhiteSpace(model.Specialty))
+            if (ClinicRoles.Doctors.Contains(model.Role) && string.IsNullOrWhiteSpace(model.Specialty))
                 ModelState.AddModelError(nameof(model.Specialty), "La spécialité est obligatoire pour un médecin.");
         }
         if (!ModelState.IsValid)
@@ -107,7 +109,7 @@ public sealed class UsersController(UserManager<ClinicUser> users, RoleManager<I
         if (ClinicRoles.StaffRoles.Contains(model.Role))
         {
             int? doctorId = null;
-            if (model.Role == ClinicRoles.Doctor)
+            if (ClinicRoles.Doctors.Contains(model.Role))
             {
                 var doctor = new Doctor
                 {
@@ -129,12 +131,14 @@ public sealed class UsersController(UserManager<ClinicUser> users, RoleManager<I
                 LastName = model.LastName.Trim(),
                 JoinedAt = model.JoinedAt,
                 ContractType = model.ContractType,
-                Specialty = model.Role == ClinicRoles.Doctor ? model.Specialty!.Trim() : null,
+                Specialty = ClinicRoles.Doctors.Contains(model.Role) ? model.Specialty!.Trim() : null,
                 DoctorId = doctorId
             });
             await db.SaveChangesAsync();
         }
 
+        NotificationsService.Add(db, user.Id, "Bienvenue", "Votre compte a été créé. Consultez votre profil et vos notifications.");
+        await db.SaveChangesAsync();
         await transaction.CommitAsync();
 
         TempData["Success"] = ClinicRoles.StaffRoles.Contains(model.Role)
