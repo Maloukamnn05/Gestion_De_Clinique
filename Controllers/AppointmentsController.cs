@@ -8,13 +8,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Gestion_De_Clinique.Controllers;
 
-[Authorize(Roles = ClinicRoles.Secretary + "," + ClinicRoles.Doctor + "," + ClinicRoles.MedicalAssistant)]
+[Authorize(Roles = ClinicRoles.ClinicalRoles)]
 public sealed class AppointmentsController(ClinicDbContext db) : Controller
 {
     public async Task<IActionResult> Index(DateTime? date, AppointmentStatus? status)
     {
         IQueryable<Appointment> query = db.Appointments.AsNoTracking().Include(a => a.Patient).Include(a => a.Doctor).Include(a => a.Consultation);
-        if (User.IsInRole(ClinicRoles.Doctor))
+        if (ClinicRoles.IsDoctor(User))
         {
             var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
             var doctorId = userId is null ? null : await db.StaffProfiles
@@ -56,6 +56,7 @@ public sealed class AppointmentsController(ClinicDbContext db) : Controller
         }
         appointment.Status = AppointmentStatus.Planned;
         db.Appointments.Add(appointment);
+        await NotificationsService.AppointmentChanged(db, appointment.DoctorId, "Un rendez-vous a été planifié dans votre agenda.");
         try
         {
             await db.SaveChangesAsync();
@@ -95,10 +96,13 @@ public sealed class AppointmentsController(ClinicDbContext db) : Controller
         }
         var existing = await db.Appointments.FindAsync(id);
         if (existing is null) return NotFound();
+        var oldDoctorId = existing.DoctorId;
         existing.PatientId = appointment.PatientId;
         existing.DoctorId = appointment.DoctorId;
         existing.StartsAt = appointment.StartsAt;
         existing.Reason = appointment.Reason;
+        await NotificationsService.AppointmentChanged(db, existing.DoctorId, "Un rendez-vous de votre agenda a été modifié.");
+        if (oldDoctorId != existing.DoctorId) await NotificationsService.AppointmentChanged(db, oldDoctorId, "Un rendez-vous a été réattribué.");
         try
         {
             await db.SaveChangesAsync();
@@ -120,6 +124,7 @@ public sealed class AppointmentsController(ClinicDbContext db) : Controller
         var appointment = await db.Appointments.FindAsync(id);
         if (appointment is null) return NotFound();
         appointment.Status = AppointmentStatus.Cancelled;
+        await NotificationsService.AppointmentChanged(db, appointment.DoctorId, "Un rendez-vous de votre agenda a été annulé.");
         await db.SaveChangesAsync();
         TempData["Success"] = "Le rendez-vous a été annulé.";
         return RedirectToAction(nameof(Index));

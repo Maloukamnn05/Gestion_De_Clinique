@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Gestion_De_Clinique.Controllers;
 
-[Authorize(Roles = ClinicRoles.Secretary + "," + ClinicRoles.Doctor + "," + ClinicRoles.MedicalAssistant)]
+[Authorize(Roles = ClinicRoles.ClinicalRoles)]
 public sealed class DoctorsController(ClinicDbContext db) : Controller
 {
     public async Task<IActionResult> Index(string? search)

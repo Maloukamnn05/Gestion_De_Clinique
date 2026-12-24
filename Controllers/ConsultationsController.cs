@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Gestion_De_Clinique.Controllers;
 
-[Authorize(Roles = ClinicRoles.Doctor)]
+[Authorize(Roles = ClinicRoles.DoctorRoles)]
 public sealed class ConsultationsController(ClinicDbContext db) : Controller
 {
     [HttpGet]

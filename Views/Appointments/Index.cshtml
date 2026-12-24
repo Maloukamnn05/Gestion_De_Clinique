@@ -29,7 +29,7 @@
                     <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Modifier</a>
                     <form asp-action="Cancel" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Confirmer l’annulation de ce rendez-vous ?');"><button type="submit" class="btn btn-sm btn-outline-danger ms-1">Annuler</button></form>
                 }
-                @if (User.IsInRole(ClinicRoles.Doctor) && item.Status != AppointmentStatus.Cancelled)
+                @if (ClinicRoles.IsDoctor(User) && item.Status != AppointmentStatus.Cancelled)
                 {
                     <a asp-controller="MedicalRecords" asp-action="Details" asp-route-patientId="@item.PatientId" class="btn btn-sm btn-outline-primary">Dossier</a>
                     @if (item.Consultation is null && item.Status != AppointmentStatus.Missed) { <a asp-controller="Consultations" asp-action="Create" asp-route-appointmentId="@item.Id" class="btn btn-sm btn-outline-secondary ms-1">Compte rendu</a> }
