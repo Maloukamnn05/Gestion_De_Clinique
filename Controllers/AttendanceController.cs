@@ -1,6 +1,7 @@
 using Gestion_De_Clinique.Data;
 using Gestion_De_Clinique.Models;
 using Gestion_De_Clinique.ViewModels;
+using Microsoft.Data.SqlClient;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -89,7 +90,7 @@ public sealed class AttendanceController(ClinicDbContext db, UserManager<ClinicU
             return View(model);
         }
 
-        db.AttendanceRecords.Add(new AttendanceRecord
+        var record = new AttendanceRecord
         {
             StaffProfileId = profile!.Id,
             AttendanceDate = model.AttendanceDate,
@@ -97,8 +98,20 @@ public sealed class AttendanceController(ClinicDbContext db, UserManager<ClinicU
             CheckOut = model.Status is AttendanceStatus.Absent or AttendanceStatus.Leave ? null : model.CheckOut,
             Status = model.Status,
             Note = model.Note?.Trim()
-        });
-        await db.SaveChangesAsync();
+        };
+        db.AttendanceRecords.Add(record);
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateException exception) when (exception.GetBaseException() is SqlException { Number: 2601 or 2627 })
+        {
+            db.Entry(record).State = EntityState.Detached;
+            ModelState.AddModelError(string.Empty, "Un pointage existe déjà pour cette personne et cette date. Ouvrez-le pour le modifier.");
+            model.StaffName = $"{profile.FirstName} {profile.LastName}";
+            model.StaffRole = (await users.GetRolesAsync(profile.User!)).FirstOrDefault(ClinicRoles.StaffRoles.Contains) ?? "Personnel";
+            return View(model);
+        }
         TempData["Success"] = $"Le pointage de {profile.FirstName} {profile.LastName} a été enregistré.";
         return RedirectToAction(nameof(Index), new { date = model.AttendanceDate });
     }
@@ -128,12 +141,13 @@ public sealed class AttendanceController(ClinicDbContext db, UserManager<ClinicU
     public async Task<IActionResult> Edit(int id, AttendanceRegisterViewModel model)
     {
         if (id != model.Id) return BadRequest();
-        ValidateAttendance(model);
-        if (await db.AttendanceRecords.AnyAsync(record => record.Id != id && record.StaffProfileId == model.StaffProfileId && record.AttendanceDate == model.AttendanceDate))
-            ModelState.AddModelError(string.Empty, "Un autre pointage existe déjà pour cette personne à cette date.");
         var record = await db.AttendanceRecords.Include(item => item.StaffProfile).ThenInclude(profile => profile!.User)
             .FirstOrDefaultAsync(item => item.Id == id);
         if (record?.StaffProfile?.User is null) return NotFound();
+        model.StaffProfileId = record.StaffProfileId;
+        ValidateAttendance(model);
+        if (await db.AttendanceRecords.AnyAsync(record => record.Id != id && record.StaffProfileId == model.StaffProfileId && record.AttendanceDate == model.AttendanceDate))
+            ModelState.AddModelError(string.Empty, "Un autre pointage existe déjà pour cette personne à cette date.");
         var role = (await users.GetRolesAsync(record.StaffProfile.User)).FirstOrDefault(ClinicRoles.StaffRoles.Contains) ?? "Personnel";
         model.StaffName = $"{record.StaffProfile.FirstName} {record.StaffProfile.LastName}";
         model.StaffRole = role;
@@ -144,7 +158,15 @@ public sealed class AttendanceController(ClinicDbContext db, UserManager<ClinicU
         record.CheckOut = model.Status is AttendanceStatus.Absent or AttendanceStatus.Leave ? null : model.CheckOut;
         record.Status = model.Status;
         record.Note = model.Note?.Trim();
-        await db.SaveChangesAsync();
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateException exception) when (exception.GetBaseException() is SqlException { Number: 2601 or 2627 })
+        {
+            ModelState.AddModelError(string.Empty, "Un pointage existe déjà pour cette personne et cette date.");
+            return View(model);
+        }
         TempData["Success"] = "Le pointage a été mis à jour.";
         return RedirectToAction(nameof(Index), new { date = model.AttendanceDate });
     }

@@ -12,7 +12,8 @@ public sealed class MedicalRecordsController(ClinicDbContext db) : Controller
     {
         IQueryable<Gestion_De_Clinique.Models.Patient> query = db.Patients.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(search))
-            query = query.Where(p => p.FirstName.Contains(search) || p.LastName.Contains(search));
+            query = query.Where(p => p.FirstName.Contains(search) || p.LastName.Contains(search)
+                || (p.Phone != null && p.Phone.Contains(search)) || (p.Email != null && p.Email.Contains(search)));
         ViewData["Search"] = search;
         return View(await query.OrderBy(p => p.LastName).ThenBy(p => p.FirstName).ToListAsync());
     }

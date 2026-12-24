@@ -5,7 +5,7 @@ namespace Gestion_De_Clinique.ViewModels;
 public sealed class LoginViewModel
 {
     [Required]
-    public string SelectedRole { get; set; } = ClinicRoleOptions.Doctor;
+    public string SelectedRole { get; set; } = string.Empty;
 
     [Required, EmailAddress]
     public string Email { get; set; } = string.Empty;
