@@ -4,6 +4,17 @@ SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO
 
+IF OBJECT_ID(N'dbo.DatabaseMigrations', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.DatabaseMigrations
+    (
+        Version nvarchar(80) NOT NULL CONSTRAINT PK_DatabaseMigrations PRIMARY KEY,
+        Description nvarchar(250) NOT NULL,
+        AppliedAtUtc datetime2(7) NOT NULL CONSTRAINT DF_DatabaseMigrations_AppliedAtUtc DEFAULT SYSUTCDATETIME()
+    );
+END;
+GO
+
 -- ASP.NET Core Identity tables for IdentityDbContext<...> with string keys.
 IF OBJECT_ID(N'dbo.AspNetRoles', N'U') IS NULL
 BEGIN
@@ -189,4 +200,8 @@ ELSE
 IF NOT EXISTS (SELECT 1 FROM dbo.AspNetRoles WHERE Id = @AdminRoleId)
     INSERT dbo.AspNetRoles (Id, Name, NormalizedName, ConcurrencyStamp)
     VALUES (@AdminRoleId, N'Administrateur', N'ADMINISTRATEUR', CONVERT(nvarchar(36), NEWID()));
+GO
+
+IF NOT EXISTS (SELECT 1 FROM dbo.DatabaseMigrations WHERE Version = N'002_IdentitySchema')
+    INSERT dbo.DatabaseMigrations (Version, Description) VALUES (N'002_IdentitySchema', N'ASP.NET Core Identity users, roles and claims');
 GO

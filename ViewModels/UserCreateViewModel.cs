@@ -17,6 +17,9 @@ public sealed class UserCreateViewModel
     public string TemporaryPassword { get; set; } = string.Empty;
 
     [Required]
+    public string Pole { get; set; } = string.Empty;
+
+    [Required]
     public string Role { get; set; } = string.Empty;
 
     [DataType(DataType.Date)]
