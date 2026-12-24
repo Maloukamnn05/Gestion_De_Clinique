@@ -1,37 +1,67 @@
 # Base de données — Gestion de clinique
 
-Le schéma initial SQL Server est défini dans `InitialSchema.sql`. Il crée la base `GestionCliniqueDb` si elle n’existe pas et ajoute les tables sans supprimer les données déjà présentes.
+Le projet utilise SQL Server et EF Core. Le schéma de démarrage et les mises à niveau sont des scripts SQL idempotents versionnés, suivis dans `dbo.DatabaseMigrations`. Les scripts ajoutent les structures manquantes sans effacer les dossiers existants.
 
-## Création ou mise à jour du schéma
+## Nouvelle base ou mise à niveau
 
-Depuis la racine du projet, pour initialiser une base neuve dans PowerShell avec `sqlcmd` et un accès Windows à SQL Server :
+Depuis la racine du dépôt, avec `sqlcmd` et l’authentification Windows :
 
 ```powershell
-sqlcmd -S localhost -E -b -i Database/InitialSchema.sql
-sqlcmd -S localhost -E -b -i Database/IdentitySchema.sql
-sqlcmd -S localhost -E -b -i Database/PersonnelSchema.sql
+sqlcmd -S localhost -E -b -f 65001 -i Database/InitialSchema.sql
+sqlcmd -S localhost -E -b -f 65001 -i Database/IdentitySchema.sql
+sqlcmd -S localhost -E -b -f 65001 -i Database/PersonnelSchema.sql
+sqlcmd -S localhost -E -b -f 65001 -i Database/Migrations/20261214_AddPatientAdministrativeNotes.sql
 ```
 
-Pour mettre à niveau une base déjà utilisée, exécuter `IdentitySchema.sql`, puis `PersonnelSchema.sql`. Ces scripts sont additifs et idempotents : ils ne suppriment ni ne remplacent les données existantes.
+Ces commandes peuvent être rejouées. Pour une installation neuve, configurer les comptes de démonstration dans User Secrets puis lancer l’application une fois afin que les profils des comptes soient créés. Le script `Database/DemoData.sql` peut ensuite charger le jeu fictif. Il ne s’exécute pas automatiquement au démarrage.
 
-La configuration de l’application utilise le serveur local `localhost`, l’authentification Windows et la base `GestionCliniqueDb` (`appsettings.json`). Les deux membres doivent disposer de SQL Server local, ou remplacer le nom du serveur par leur instance commune.
+```powershell
+sqlcmd -S localhost -E -b -f 65001 -i Database/DemoData.sql
+```
 
-## Tables
+Le jeu comprend 12 dossiers patients fictifs, des rendez-vous à venir, quelques consultations explicitement pédagogiques et des pointages de démonstration. Les e-mails des patients utilisent le domaine réservé `@example.test` et les numéros sont factices ; aucune donnée médicale réelle ne doit être utilisée dans cette démonstration. Le script est rejouable sans créer de doublons de patients/rendez-vous ni de pointage à la même date.
 
-- `Patients` : coordonnées et informations de base du patient.
-- `Doctors` : identité, spécialité et état actif du médecin.
-- `Appointments` : créneau, patient, médecin, motif et statut contrôlé.
-- `Consultations` : observations et diagnostic associés à un rendez-vous.
-- `AspNetUsers`, `AspNetRoles` et les tables associées : comptes, rôles et associations compatibles avec ASP.NET Core Identity.
-- `StaffProfiles` : fonction, date d’entrée, type de contrat, spécialité et lien vers le compte utilisateur.
-- `AttendanceRecords` : présence, retard, absence ou congé, avec heures d’arrivée et de départ.
+Pour retirer uniquement les entrées marquées comme démonstration, exécuter `Database/ClearDemoData.sql`. Les patients de démonstration ayant reçu un rendez-vous non démonstratif sont conservés afin de préserver les références.
 
-Le catalogue des rôles `Secrétaire`, `Médecin`, `Assistant médical` et `Administrateur` est créé par le script et vérifié au démarrage. Les comptes de démonstration et les fiches fictives sont initialisés depuis les sections `*Bootstrap:*` des User Secrets .NET ; les mots de passe ne sont pas conservés dans le dépôt. Sur une autre machine, définir les paramètres souhaités avant le lancement. Les autres comptes et fiches du personnel se créent dans l’application.
+Pour mettre à jour une base existante, exécuter les scripts manquants dans l’ordre ci-dessus. Les versions exécutées sont consignées dans `dbo.DatabaseMigrations` :
 
-Tout compte créé par l’application ou l’initialiseur est marqué « changement de mot de passe requis ». À la première connexion, l’utilisateur doit définir son propre mot de passe avant d’accéder aux autres écrans. La règle est d’au moins 10 caractères, avec une majuscule, une minuscule, un chiffre et un symbole. Le script ajoute la colonne `MustChangePassword` aux bases déjà initialisées.
+Pour une base qui possède déjà les anciens comptes de démonstration en `@clinique.test`, appliquer aussi `Migrations/20261215_DemoAccountEmailsLocal.sql` avant de relancer l’application. Ce script idempotent met à jour les identifiants Identity et l’adresse liée aux profils médecins. Les nouvelles installations peuvent directement configurer les adresses `@clinique.local` dans User Secrets.
 
-Les droits sont imposés côté serveur : l’administrateur gère les comptes, les fiches du personnel, contrats et pointages, sans accès aux dossiers médicaux. Le médecin peut saisir les consultations. Le médecin, la secrétaire et l’assistant médical peuvent consulter les dossiers ; seuls la secrétaire et l’administrateur peuvent créer des comptes, et l’administrateur est le seul à gérer les informations RH et le pointage. Les autres rôles n’ont pas accès à la gestion RH.
+```sql
+SELECT Version, Description, AppliedAtUtc
+FROM dbo.DatabaseMigrations
+ORDER BY Version;
+```
 
-Les clés étrangères empêchent la suppression d’un patient ou médecin encore lié à des rendez-vous. Un rendez-vous annulé ou manqué libère le créneau du médecin. Une consultation au maximum peut être associée à chaque rendez-vous.
+La configuration locale par défaut utilise `Server=localhost`, l’authentification Windows et la base `GestionCliniqueDb`. Adapter le nom de serveur dans `ConnectionStrings:ClinicDatabase` si l’instance locale est nommée différemment. Chaque membre possède une base locale indépendante ; aucune donnée de patient n’est synchronisée par Git.
 
-Les données médicales utilisées pendant le développement et la démonstration doivent être fictives.
+## Tables métier
+
+- `Patients` : identité, coordonnées, date de naissance et note administrative facultative. La note administrative n’est pas destinée aux diagnostics.
+- `Doctors` : identité, spécialité, coordonnées et indicateur d’activité.
+- `Appointments` : patient, médecin, date/heure, motif et statut. Un index filtré empêche deux rendez-vous actifs pour le même médecin et le même créneau.
+- `Consultations` : observations et diagnostic d’un rendez-vous ; une consultation au plus par rendez-vous.
+- `StaffProfiles` : compte associé, fonction, date d’entrée, type de contrat, spécialité et statut actif.
+- `AttendanceRecords` : pointage par personne et par date, heures, statut (présent, retard, absent ou congé) et note.
+- `AspNetUsers`, `AspNetRoles`, `AspNetUserRoles` et autres tables Identity : comptes, rôles, claims et jetons de sécurité.
+- `DatabaseMigrations` : versions des scripts de schéma appliqués.
+
+## Identités, rôles et données sensibles
+
+Le catalogue de rôles est : `Administrateur`, `Médecin`, `Secrétaire` et `Assistant médical`. Les comptes de démonstration initiaux configurables sont un administrateur, quatre médecins, trois secrétaires et trois assistants médicaux. Leurs sections sont définies dans le README racine et sont configurées dans .NET User Secrets. L’initialiseur crée les comptes et leurs profils uniquement lorsque les identifiants sont configurés localement. Les autres comptes se créent dans l’application par l’administrateur. Les secrets ne doivent jamais être committés.
+
+Les autorisations sont vérifiées côté serveur. L’administrateur gère les utilisateurs, le personnel et le pointage, sans accès médical. La secrétaire peut gérer les patients et rendez-vous et consulter les dossiers en lecture seule. Le médecin consulte son agenda et peut créer ou modifier les comptes rendus de ses propres rendez-vous. L’assistant médical consulte les informations permises par son rôle.
+
+Tout compte de démarrage nouvellement créé doit changer son mot de passe temporaire à sa première connexion. La règle de mot de passe exige 10 caractères minimum, avec majuscule, minuscule, chiffre et symbole. Le prototype académique n’est pas conçu ni autorisé pour stocker de véritables données médicales.
+
+Les clés étrangères protègent les patients et médecins associés à des rendez-vous ; l’écran de suppression d’un patient refuse la suppression si son historique contient des rendez-vous. L’annulation ou le statut manqué libère un créneau. Les index uniques constituent une protection complémentaire contre les doublons concurrents.
+
+## Extension par pôles (branche d'intégration)
+
+Après les scripts initiaux, appliquer la migration additive sur une **copie de test sauvegardée** avant de démarrer cette branche :
+
+```powershell
+sqlcmd -S Malouka -E -b -f 65001 -i Database/Migrations/20261224_PolesAndOperations.sql
+```
+
+Adapter le nom de serveur à l'instance SQL réellement configurée. Ce script ne supprime ni ne renomme les tables existantes ; il crée les tables Pole*, les paiements, ClinicPoles, ClinicPoleRoles et ClinicNotifications dans une transaction. Le catalogue de 23 fonctions est initialisé par Identity au lancement. Aucun mot de passe de démonstration n'est ajouté par la migration. Consulter docs/Refonte_Poles.md pour l'intégration avec les changements locaux non publiés.

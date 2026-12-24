@@ -1,0 +1,60 @@
+@startuml
+title Clinique EMSI — Diagramme de cas d’utilisation
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam actorStyle awesome
+
+actor Administrateur as Admin
+actor "Secrétaire / Réceptionniste" as Sec
+actor Médecin as Doc
+actor "Assistant médical" as Assist
+
+rectangle "Application de gestion de clinique" {
+  usecase "S'authentifier" as UC_Login
+  usecase "Changer le mot de passe\n(initial si requis)" as UC_Password
+  usecase "Consulter le tableau\nde bord par rôle" as UC_Dashboard
+  usecase "Gérer les comptes\net les rôles" as UC_Users
+  usecase "Gérer le personnel,\ncontrats et spécialités" as UC_Staff
+  usecase "Gérer le pointage" as UC_Attendance
+  usecase "Créer / modifier\nun patient" as UC_PatientWrite
+  usecase "Consulter la liste\ndes patients" as UC_Patients
+  usecase "Consulter l'annuaire\ndes médecins" as UC_Doctors
+  usecase "Créer / modifier\nun rendez-vous" as UC_ApptWrite
+  usecase "Consulter les rendez-vous" as UC_ApptRead
+  usecase "Consulter un dossier\nmédical" as UC_Record
+  usecase "Saisir / modifier un\ncompte rendu" as UC_Consult
+}
+
+Admin --> UC_Login
+Admin --> UC_Dashboard
+Admin --> UC_Users
+Admin --> UC_Staff
+Admin --> UC_Attendance
+Sec --> UC_Login
+Sec --> UC_Dashboard
+Sec --> UC_PatientWrite
+Sec --> UC_Patients
+Sec --> UC_Doctors
+Sec --> UC_ApptWrite
+Sec --> UC_ApptRead
+Sec --> UC_Record
+Doc --> UC_Login
+Doc --> UC_Dashboard
+Doc --> UC_Patients
+Doc --> UC_Doctors
+Doc --> UC_ApptRead
+Doc --> UC_Record
+Doc --> UC_Consult
+Assist --> UC_Login
+Assist --> UC_Dashboard
+Assist --> UC_Patients
+Assist --> UC_Doctors
+Assist --> UC_ApptRead
+Assist --> UC_Record
+UC_Login ..> UC_Password : <<include>>\nsi changement requis
+note bottom of UC_Record
+L'accès administrateur aux dossiers
+médicaux n'est pas autorisé.
+end note
+@enduml

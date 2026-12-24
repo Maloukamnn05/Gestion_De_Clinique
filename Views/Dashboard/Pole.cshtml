@@ -1,0 +1,10 @@
+@model IReadOnlyList<OperationDefinition>
+@{ ViewData["Title"] = string.Join(" · ", ClinicPoles.ForUser(User).Select(x => x.Name)); }
+<div class="page-heading"><div><div class="eyebrow">ESPACE DE TRAVAIL</div><h1>Bonjour, @(User.FindFirst("DisplayName")?.Value ?? User.Identity?.Name)</h1><p>@ViewData["Title"]</p></div><a asp-controller="Notifications" asp-action="Index" class="btn btn-outline-secondary">Notifications</a></div>
+<div class="row g-3">
+@foreach (var m in Model)
+{
+    <div class="col-md-6 col-xl-4"><section class="panel h-100"><h2 class="panel-title mb-3">@m.Title</h2><a asp-controller="Operations" asp-action="Index" asp-route-module="@m.Key" class="quick-link"><span><strong>Ouvrir le module</strong><small>@(m.CanWrite(User) ? "Gestion et suivi" : "Consultation")</small></span><b>→</b></a></section></div>
+}
+@if (Model.Count == 0) { <div class="col-12"><section class="panel"><h2 class="panel-title">Votre espace</h2><div class="d-flex gap-2 mt-3"><a asp-controller="Profile" asp-action="Index" class="btn btn-outline-secondary">Mon profil</a><a asp-controller="Notifications" asp-action="Index" class="btn btn-outline-secondary">Mes notifications</a></div></section></div> }
+</div>

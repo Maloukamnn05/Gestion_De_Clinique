@@ -23,7 +23,7 @@ public sealed class AccountController(SignInManager<ClinicUser> signInManager) :
     {
         ViewData["ReturnUrl"] = returnUrl;
         ViewData["LoginStep"] = true;
-        if (!ClinicRoleOptions.All.Contains(model.SelectedRole))
+        if (!ClinicPoles.All.Any(p => p.Code == model.SelectedPole && p.Roles.Contains(model.SelectedRole)))
             ModelState.AddModelError(nameof(model.SelectedRole), "Sélectionnez un profil valide.");
         if (!ModelState.IsValid)
             return View(model);

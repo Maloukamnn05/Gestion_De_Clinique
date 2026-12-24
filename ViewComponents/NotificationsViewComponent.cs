@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Gestion_De_Clinique.Data;
 using Gestion_De_Clinique.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -9,31 +10,12 @@ public sealed class NotificationsViewComponent(ClinicDbContext db) : ViewCompone
 {
     public async Task<IViewComponentResult> InvokeAsync()
     {
-        var user = HttpContext.User;
-        if (user.IsInRole(ClinicRoles.Administrator))
-        {
-            var pendingAccounts = await db.Users.CountAsync(account => account.MustChangePassword);
-            return View(new NotificationSummary(
-                pendingAccounts,
-                "Comptes à activer",
-                pendingAccounts == 0
-                    ? "Aucun compte en attente de changement de mot de passe."
-                    : $"{pendingAccounts} compte(s) doivent encore définir leur mot de passe personnel.",
-                "Users", "Index"));
-        }
-
-        var now = DateTime.Now;
-        var upcoming = await db.Appointments.CountAsync(appointment =>
-            appointment.StartsAt >= now && appointment.StartsAt <= now.AddHours(24)
-            && (appointment.Status == AppointmentStatus.Planned || appointment.Status == AppointmentStatus.Confirmed));
-        return View(new NotificationSummary(
-            upcoming,
-            "Prochains rendez-vous",
-            upcoming == 0
-                ? "Aucun rendez-vous prévu dans les prochaines 24 heures."
-                : $"{upcoming} rendez-vous prévu(s) dans les prochaines 24 heures.",
-            "Appointments", "Index"));
+        var id = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var query = db.Set<ClinicNotification>().AsNoTracking().Where(x => x.UserId == id && x.ReadAtUtc == null);
+        var count = await query.CountAsync();
+        var recent = await query.OrderByDescending(x => x.CreatedAtUtc).ThenByDescending(x => x.Id).Take(5).ToListAsync();
+        return View(new NotificationSummary(count, recent));
     }
 }
 
-public sealed record NotificationSummary(int Count, string Title, string Message, string Controller, string Action);
+public sealed record NotificationSummary(int Count, IReadOnlyList<ClinicNotification> Recent);
