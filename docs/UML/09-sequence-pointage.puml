@@ -1,0 +1,27 @@
+@startuml
+title Clinique EMSI — Séquence : enregistrer un pointage
+actor Administrateur
+boundary "Interface MVC" as UI
+control AttendanceController as Attendance
+participant "ASP.NET Core Authorization" as Auth
+database "ClinicDbContext / SQL Server" as DB
+
+Administrateur -> UI : Ouvrir pointage et choisir date
+UI -> Auth : Requête protégée [Administrateur]
+Auth --> UI : Autorisé
+Administrateur -> UI : Choisir personne, statut, heures et note
+UI -> Attendance : POST Register(formulaire)
+Attendance -> Auth : Vérifier rôle Administrateur
+Auth --> Attendance : Autorisé
+Attendance -> DB : Vérifier profil actif
+DB --> Attendance : Profil trouvé / absent
+Attendance -> DB : Vérifier unicité (profil, date)
+DB --> Attendance : Aucun / pointage existant
+alt Profil actif, données valides, pas de doublon
+  Attendance -> DB : INSERT AttendanceRecord
+  DB --> Attendance : Pointage enregistré
+  Attendance --> UI : Confirmation
+else Profil invalide, erreurs ou doublon
+  Attendance --> UI : Réafficher le formulaire avec erreurs
+end
+@enduml

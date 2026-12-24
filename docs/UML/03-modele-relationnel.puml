@@ -1,0 +1,100 @@
+@startuml
+title Clinique EMSI — Modèle relationnel simplifié
+hide methods
+skinparam linetype ortho
+skinparam shadowing false
+
+entity Patients {
+  * Id : int <<PK>>
+  --
+  FirstName : nvarchar(80)
+  LastName : nvarchar(80)
+  BirthDate : date NULL
+  Phone : nvarchar(30) NULL
+  Email : nvarchar(254) NULL
+  Address : nvarchar(250) NULL
+  AdministrativeNotes : nvarchar(1000) NULL
+  CreatedAtUtc : datetime2
+}
+entity Doctors {
+  * Id : int <<PK>>
+  --
+  FirstName : nvarchar(80)
+  LastName : nvarchar(80)
+  Specialty : nvarchar(100)
+  Phone : nvarchar(30) NULL
+  Email : nvarchar(254) NULL
+  IsActive : bit
+}
+entity Appointments {
+  * Id : int <<PK>>
+  --
+  PatientId : int <<FK>>
+  DoctorId : int <<FK>>
+  StartsAt : datetime2
+  Reason : nvarchar(250)
+  Status : nvarchar(20)
+}
+entity Consultations {
+  * Id : int <<PK>>
+  --
+  AppointmentId : int <<FK, UQ>>
+  Observations : nvarchar(2000) NULL
+  Diagnosis : nvarchar(2000) NULL
+  CreatedAtUtc : datetime2
+}
+entity AspNetUsers {
+  * Id : nvarchar(450) <<PK>>
+  --
+  Email : nvarchar(256) NULL
+  DisplayName : nvarchar(160)
+  MustChangePassword : bit
+  LockoutEnd : datetimeoffset NULL
+  [autres colonnes Identity]
+}
+entity AspNetRoles {
+  * Id : nvarchar(450) <<PK>>
+  --
+  Name : nvarchar(256)
+}
+entity AspNetUserRoles {
+  * UserId : nvarchar(450) <<PK, FK>>
+  * RoleId : nvarchar(450) <<PK, FK>>
+}
+entity StaffProfiles {
+  * Id : int <<PK>>
+  --
+  UserId : nvarchar(450) <<FK, UQ>>
+  DoctorId : int NULL <<FK, UQ filtrée>>
+  FirstName : nvarchar(80)
+  LastName : nvarchar(80)
+  JoinedAt : date
+  ContractType : nvarchar(30)
+  Specialty : nvarchar(120) NULL
+  IsActive : bit
+}
+entity AttendanceRecords {
+  * Id : int <<PK>>
+  --
+  StaffProfileId : int <<FK>>
+  AttendanceDate : date
+  CheckIn : time NULL
+  CheckOut : time NULL
+  Status : nvarchar(20)
+  Note : nvarchar(400) NULL
+  (StaffProfileId, AttendanceDate) : UQ
+}
+
+Patients ||--o{ Appointments
+Doctors ||--o{ Appointments
+Appointments ||--o| Consultations
+AspNetUsers ||--o| StaffProfiles
+Doctors |o--o| StaffProfiles
+StaffProfiles ||--o{ AttendanceRecords
+AspNetUsers ||--o{ AspNetUserRoles
+AspNetRoles ||--o{ AspNetUserRoles
+note bottom of Appointments
+Index filtré unique sur (DoctorId, StartsAt)
+pour les rendez-vous non annulés / non manqués.
+end note
+@enduml

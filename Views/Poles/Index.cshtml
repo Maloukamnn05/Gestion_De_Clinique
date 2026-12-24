@@ -1,0 +1,14 @@
+@model IReadOnlyList<PoleOverview>
+@{ ViewData["Title"] = "Pôles"; var manage = ViewData["Manage"] is true; }
+<div class="page-heading"><div><div class="eyebrow">ORGANISATION</div><h1>Pôles de la clinique</h1><p>Fonctions, responsabilités et accès métier.</p></div></div>
+<div class="row g-3">
+@foreach (var item in Model)
+{
+    <div class="col-lg-6"><section class="panel h-100"><div class="d-flex gap-3 align-items-center mb-3"><span class="stat-symbol">@item.Definition.Icon</span><h2 class="panel-title">@item.Definition.Name</h2></div>
+        <div class="mb-3">@foreach (var role in item.Definition.Roles) { <span class="role-chip d-inline-block me-1 mb-1">@role</span> }</div>
+        @if (manage) { <form asp-action="Update" method="post"><input type="hidden" name="code" value="@item.Definition.Code"/><label class="form-label" for="@item.Definition.Code">Description</label><textarea class="form-control" name="description" id="@item.Definition.Code" maxlength="500" rows="2">@item.Description</textarea><button class="btn btn-sm btn-outline-secondary mt-2" type="submit">Enregistrer</button></form> }
+        else { <p>@item.Description</p> }
+        <div class="d-grid gap-2 mt-3">@foreach (var m in item.Modules) { <a class="quick-link" asp-controller="Operations" asp-action="Index" asp-route-module="@m.Key"><span><strong>@m.Title</strong></span><b>→</b></a> }</div>
+    </section></div>
+}
+</div>

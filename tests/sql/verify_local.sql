@@ -1,0 +1,14 @@
+SET NOCOUNT ON;
+IF DB_NAME() <> N'GestionCliniqueDb' THROW 50031, 'Wrong test database', 1;
+IF (SELECT COUNT(*) FROM dbo.AspNetUsers WHERE Id=N'ci-user-1')<>1 THROW 50032, 'User changed', 1;
+IF (SELECT COUNT(*) FROM dbo.Patients WHERE FirstName=N'CI')<>1 THROW 50033, 'Patient changed', 1;
+IF (SELECT COUNT(*) FROM dbo.Doctors WHERE FirstName=N'CI')<>1 THROW 50034, 'Doctor changed', 1;
+IF (SELECT COUNT(*) FROM dbo.StaffProfiles WHERE UserId=N'ci-user-1')<>1 THROW 50035, 'Staff changed', 1;
+IF (SELECT COUNT(*) FROM dbo.Appointments WHERE Reason=N'Test fictif')<>1 THROW 50036, 'Appointment changed', 1;
+IF (SELECT COUNT(*) FROM dbo.ServiceWorkItems WHERE Id=1 AND Label=N'Conserver')<>1 THROW 50037, 'Local task table changed', 1;
+IF (SELECT COUNT(*) FROM dbo.PatientAccessLinks WHERE Id=1 AND Label=N'Conserver')<>1 THROW 50038, 'Local portal table changed', 1;
+IF (SELECT COUNT(*) FROM dbo.ClinicPoles)<>7 THROW 50039, 'Pole catalogue wrong', 1;
+IF (SELECT COUNT(*) FROM dbo.ClinicPoleRoles)<>23 THROW 50040, 'Role catalogue wrong', 1;
+IF (SELECT COUNT(*) FROM dbo.ClinicNotifications WHERE UserId=N'ci-user-1')<>1 THROW 50041, 'Welcome notification duplicated', 1;
+IF (SELECT COUNT(*) FROM dbo.DatabaseMigrations WHERE Version=N'20261224_PolesAndOperations')<>1 THROW 50042, 'Migration marker wrong', 1;
+SELECT N'OK: migration rejouee, catalogue complet et donnees historiques intactes' AS Resultat;

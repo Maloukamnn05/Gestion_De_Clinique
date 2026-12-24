@@ -1,0 +1,25 @@
+@startuml
+title Clinique EMSI — Diagramme de composants
+skinparam componentStyle rectangle
+skinparam shadowing false
+actor "Utilisateur authentifié" as User
+component "Navigateur Web" as Browser
+package "Application ASP.NET Core MVC" {
+  [Vues Razor / interface par rôle] as Views
+  [Contrôleurs MVC] as Controllers
+  [ASP.NET Core Identity] as Identity
+  [Autorisations par rôle] as Authz
+  [ClinicDbContext / Entity Framework Core] as EF
+  [Initialisation des rôles et comptes\n(User Secrets locaux)] as Seed
+}
+database "SQL Server\nGestionCliniqueDb" as SQL
+User --> Browser
+Browser --> Views : HTTP / HTTPS
+Views --> Controllers : formulaires / requêtes
+Controllers --> Authz : contrôles [Authorize]
+Controllers --> Identity : connexion, comptes, rôles
+Controllers --> EF : opérations métier
+Seed --> Identity : rôles et comptes configurés
+EF --> SQL : requêtes et transactions
+Identity --> SQL : utilisateurs, rôles et claims
+@enduml

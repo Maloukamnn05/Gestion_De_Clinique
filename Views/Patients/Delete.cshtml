@@ -1,0 +1,20 @@
+@model Patient
+@{ ViewData["Title"] = "Supprimer un patient"; var hasAppointments = ViewBag.HasAppointments is true; }
+<div class="page-heading"><div><div class="eyebrow">GESTION DES PATIENTS</div><h1>Confirmer la suppression</h1><p>Cette action supprime la fiche administrative ; les dossiers liés sont protégés.</p></div><a asp-action="Index" class="btn btn-outline-secondary">Retour à la liste</a></div>
+<section class="panel form-panel">
+    <h2 class="panel-title">@Model.FirstName @Model.LastName</h2>
+    <p class="panel-subtitle mt-2">Dossier #@Model.Id.ToString("D5") · @(Model.Email ?? "Aucun e-mail enregistré")</p>
+    @if (hasAppointments)
+    {
+        <div class="alert alert-warning app-alert mt-4" role="alert">Ce patient possède un historique de rendez-vous. La suppression est désactivée pour préserver la continuité du dossier.</div>
+        <a asp-action="Index" class="btn btn-primary">Retour aux patients</a>
+    }
+    else
+    {
+        <div class="alert alert-danger app-alert mt-4" role="alert">La fiche sera supprimée définitivement. Cette action ne peut pas être annulée.</div>
+        <form asp-action="Delete" method="post">
+            <input type="hidden" name="id" value="@Model.Id" />
+            <div class="d-flex gap-2"><button type="submit" class="btn btn-danger">Confirmer la suppression</button><a asp-action="Index" class="btn btn-outline-secondary">Annuler</a></div>
+        </form>
+    }
+</section>
