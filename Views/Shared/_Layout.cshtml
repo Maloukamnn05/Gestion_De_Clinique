@@ -48,7 +48,10 @@
                         <div class="dropdown-menu dropdown-menu-end account-menu">
                             <div class="account-menu-profile"><span class="account-menu-avatar">@displayInitial</span><span><strong>@displayName</strong><small>@User.Identity?.Name</small></span></div>
                             <div class="account-role-line">@string.Join(" · ", User.FindAll(System.Security.Claims.ClaimTypes.Role).Select(c => c.Value))</div>
+                            <div class="account-role-line">@string.Join(" · ", ClinicPoles.ForUser(User).Select(p => p.Name))</div>
                             <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" asp-controller="Profile" asp-action="Index"><span>♙</span> Mon profil</a>
+                            <a class="dropdown-item" asp-controller="Notifications" asp-action="Index"><span>◉</span> Mes notifications</a>
                             <a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword"><span>⌑</span> Modifier mon mot de passe</a>
                             <form asp-controller="Account" asp-action="Logout" method="post"><button class="dropdown-item account-signout" type="submit"><span>↪</span> Se déconnecter</button></form>
                         </div>

@@ -1,0 +1,22 @@
+@startuml
+title Clinique EMSI — Activité : planifier un rendez-vous
+start
+:La secrétaire ouvre le formulaire;
+:Choisit un patient, un médecin,\nune date, une heure et un motif;
+:Le serveur valide les champs;
+if (Formulaire valide ?) then (oui)
+  :Vérifier le créneau du médecin;
+  if (Créneau disponible ?) then (oui)
+    :Créer le rendez-vous\navec le statut Planifié;
+    :Enregistrer en base;
+    :Afficher la confirmation;
+  else (non)
+    :Afficher « créneau déjà occupé »;
+    :La secrétaire choisit un autre créneau;
+  endif
+else (non)
+  :Afficher les erreurs de validation;
+  :La secrétaire corrige le formulaire;
+endif
+stop
+@enduml

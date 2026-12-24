@@ -9,4 +9,5 @@ public sealed class DashboardViewModel
     public int TodayAppointmentCount { get; init; }
     public int ConsultationCount { get; init; }
     public IReadOnlyList<Appointment> UpcomingAppointments { get; init; } = [];
+    public IReadOnlyList<Patient> RecentPatients { get; init; } = [];
 }

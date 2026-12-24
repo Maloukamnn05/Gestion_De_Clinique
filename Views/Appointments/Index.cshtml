@@ -1,8 +1,43 @@
 @model IReadOnlyList<Appointment>
 @{ ViewData["Title"] = "Rendez-vous"; }
 <div class="page-heading"><div><div class="eyebrow">PLANNING DE LA CLINIQUE</div><h1>Rendez-vous</h1><p>Suivez les rendez-vous et leur statut.</p></div>@if (User.IsInRole(ClinicRoles.Secretary)) { <a asp-action="Create" class="btn btn-primary">＋ Planifier un rendez-vous</a> }</div>
-<section class="panel"><div class="list-toolbar"><div><h2 class="panel-title">Planning</h2><div class="panel-subtitle">@Model.Count rendez-vous affiché(s)</div></div><form class="search-form" method="get"><input type="date" name="date" value="@ViewData["Date"]" class="form-control" aria-label="Filtrer par date"/><button class="btn btn-outline-secondary" type="submit">Filtrer</button></form></div>
-@if (Model.Count == 0) { <div class="empty-state">Aucun rendez-vous pour cette période.</div> } else { <div class="table-responsive"><table class="table soft-table"><thead><tr><th>Patient</th><th>Médecin</th><th>Date et heure</th><th>Motif</th><th>Statut</th><th></th></tr></thead><tbody>@foreach (var item in Model) { <tr><td><span class="primary-text">@item.Patient?.FirstName @item.Patient?.LastName</span></td><td>Dr @item.Doctor?.FirstName @item.Doctor?.LastName</td><td>@item.StartsAt.ToString("dd/MM/yyyy · HH:mm")</td><td>@item.Reason</td><td><span class="status-pill status-@item.Status.ToString().ToLowerInvariant()">@ClinicText.AppointmentStatusLabel(item.Status)</span></td><td class="text-end">@if (User.IsInRole(ClinicRoles.Secretary) && item.Status is not AppointmentStatus.Completed and not AppointmentStatus.Cancelled) { <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Modifier</a><form asp-action="Cancel" asp-route-id="@item.Id" method="post" class="d-inline"><button type="submit" class="btn btn-sm btn-outline-danger ms-1">Annuler</button></form> } @if (User.IsInRole(ClinicRoles.Doctor) && item.Status != AppointmentStatus.Cancelled) { <a asp-controller="MedicalRecords" asp-action="Details" asp-route-patientId="@item.PatientId" class="btn btn-sm btn-outline-primary">Dossier</a> }</td></tr> }</tbody></table></div> }
+<section class="panel">
+    <div class="list-toolbar">
+        <div><h2 class="panel-title">Planning</h2><div class="panel-subtitle">@Model.Count rendez-vous affiché(s)</div></div>
+        <form class="search-form" method="get">
+            <input type="date" name="date" value="@ViewData["Date"]" class="form-control" aria-label="Filtrer par date" />
+            <select name="status" class="form-select" aria-label="Filtrer par statut">
+                <option value="">Tous les statuts</option>
+                @foreach (var status in Enum.GetValues<AppointmentStatus>())
+                {
+                    <option value="@status" selected="@(ViewData["SelectedStatus"]?.ToString() == status.ToString())">@ClinicText.AppointmentStatusLabel(status)</option>
+                }
+            </select>
+            <button class="btn btn-outline-secondary" type="submit">Filtrer</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Effacer</a>
+        </form>
+    </div>
+    @if (Model.Count == 0) { <div class="empty-state">Aucun rendez-vous ne correspond aux filtres sélectionnés.</div> }
+    else
+    {
+        <div class="table-responsive"><table class="table soft-table"><thead><tr><th>Patient</th><th>Médecin</th><th>Date et heure</th><th>Motif</th><th>Statut</th><th></th></tr></thead><tbody>
+        @foreach (var item in Model)
+        {
+            <tr><td><span class="primary-text">@item.Patient?.FirstName @item.Patient?.LastName</span></td><td>Dr @item.Doctor?.FirstName @item.Doctor?.LastName</td><td>@item.StartsAt.ToString("dd/MM/yyyy · HH:mm")</td><td>@item.Reason</td><td><span class="status-pill status-@item.Status.ToString().ToLowerInvariant()">@ClinicText.AppointmentStatusLabel(item.Status)</span></td><td class="text-end text-nowrap">
+                @if (User.IsInRole(ClinicRoles.Secretary) && item.Status is not AppointmentStatus.Completed and not AppointmentStatus.Cancelled)
+                {
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Modifier</a>
+                    <form asp-action="Cancel" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Confirmer l’annulation de ce rendez-vous ?');"><button type="submit" class="btn btn-sm btn-outline-danger ms-1">Annuler</button></form>
+                }
+                @if (ClinicRoles.IsDoctor(User) && item.Status != AppointmentStatus.Cancelled)
+                {
+                    <a asp-controller="MedicalRecords" asp-action="Details" asp-route-patientId="@item.PatientId" class="btn btn-sm btn-outline-primary">Dossier</a>
+                    @if (item.Consultation is null && item.Status != AppointmentStatus.Missed) { <a asp-controller="Consultations" asp-action="Create" asp-route-appointmentId="@item.Id" class="btn btn-sm btn-outline-secondary ms-1">Compte rendu</a> }
+                }
+            </td></tr>
+        }
+        </tbody></table></div>
+    }
 </section>
 
 

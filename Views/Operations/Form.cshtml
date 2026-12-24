@@ -1,0 +1,21 @@
+@model OperationFormModel
+@{ ViewData["Title"] = Model.Id == 0 ? "Nouvel enregistrement" : "Fiche #" + Model.Id; }
+<div class="page-heading"><div><div class="eyebrow">@Model.Definition.Title</div><h1>@ViewData["Title"]</h1></div><a asp-action="Index" asp-route-module="@Model.Definition.Key" class="btn btn-outline-secondary">Retour à la liste</a></div>
+@if (Model.Definition.Key == "facturation" && Model.Id > 0) { <div class="mb-3"><a asp-controller="Payments" asp-action="Index" asp-route-invoiceId="@Model.Id" class="btn btn-outline-secondary">Historique et enregistrement des paiements</a></div> }
+<section class="panel form-panel"><form asp-action="Save" asp-route-module="@Model.Definition.Key" asp-route-id="@Model.Id" method="post">
+<div asp-validation-summary="All" class="mb-3 text-danger"></div><input type="hidden" name="Version" value="@Model.Version"/>
+<div class="row g-3">
+@foreach (var input in Model.Fields)
+{
+    var field = input.Field;
+    var isChoice = field.Kind is "select" or "patient" or "doctor" or "bed" or "invoice" or "staff";
+    <div class="@(field.Kind == "textarea" ? "col-12" : "col-md-6")"><label for="@field.Name" class="form-label">@field.Label</label>
+    @if (isChoice) { <select name="@field.Name" id="@field.Name" class="form-select" required="@field.Required" disabled="@(!Model.CanWrite)"><option value="">Sélectionner</option>@foreach (var choice in input.Choices) { <option value="@choice.Value" selected="@(choice.Value == input.Value)">@choice.Text</option> }</select> }
+    else if (field.Kind == "textarea") { <textarea name="@field.Name" id="@field.Name" class="form-control" rows="4" maxlength="@field.MaxLength" required="@field.Required" readonly="@(!Model.CanWrite)">@input.Value</textarea> }
+    else { var type = field.Kind == "datetime" ? "datetime-local" : field.Kind == "date" ? "date" : field.Kind is "int" or "positive" or "decimal" ? "number" : "text"; <input name="@field.Name" id="@field.Name" class="form-control" type="@type" value="@input.Value" required="@field.Required" readonly="@(!Model.CanWrite)" maxlength="@(field.MaxLength > 0 ? (int?)field.MaxLength : null)" min="@(field.Kind == "positive" ? "1" : type == "number" ? "0" : null)" step="@(field.Kind == "decimal" ? "0.01" : type == "number" ? "1" : null)" /> }
+    </div>
+}
+<div class="col-md-6"><label for="Status" class="form-label">État</label><select name="Status" id="Status" class="form-select" disabled="@(!Model.CanWrite)">@foreach (var state in Model.Definition.Statuses) { <option value="@state" selected="@(state == Model.Status)">@state</option> }</select></div>
+</div>
+<div class="d-flex gap-2 mt-4">@if (Model.CanWrite) { <button type="submit" class="btn btn-primary">Enregistrer</button> }<a asp-action="Index" asp-route-module="@Model.Definition.Key" class="btn btn-outline-secondary">Retour</a></div>
+</form></section>

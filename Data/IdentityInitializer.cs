@@ -30,6 +30,11 @@ public static class IdentityInitializer
         await EnsureBootstrapUserAsync(userManager, db, configuration, "DoctorSecondBootstrap", ClinicRoles.Doctor, staff: true);
         await EnsureBootstrapUserAsync(userManager, db, configuration, "SecretarySecondBootstrap", ClinicRoles.Secretary, staff: true);
         await EnsureBootstrapUserAsync(userManager, db, configuration, "MedicalAssistantBootstrap", ClinicRoles.MedicalAssistant, staff: true);
+        await EnsureBootstrapUserAsync(userManager, db, configuration, "DoctorThirdBootstrap", ClinicRoles.Doctor, staff: true);
+        await EnsureBootstrapUserAsync(userManager, db, configuration, "DoctorFourthBootstrap", ClinicRoles.Doctor, staff: true);
+        await EnsureBootstrapUserAsync(userManager, db, configuration, "SecretaryThirdBootstrap", ClinicRoles.Secretary, staff: true);
+        await EnsureBootstrapUserAsync(userManager, db, configuration, "MedicalAssistantSecondBootstrap", ClinicRoles.MedicalAssistant, staff: true);
+        await EnsureBootstrapUserAsync(userManager, db, configuration, "MedicalAssistantThirdBootstrap", ClinicRoles.MedicalAssistant, staff: true);
     }
 
     private static async Task EnsureBootstrapUserAsync(
@@ -89,7 +94,7 @@ public static class IdentityInitializer
 
         int? doctorId = null;
         var specialty = configuration[$"{section}:Specialty"];
-        if (role == ClinicRoles.Doctor)
+        if (ClinicRoles.Doctors.Contains(role))
         {
             if (string.IsNullOrWhiteSpace(specialty))
                 throw new InvalidOperationException($"La spécialité de {email} doit être définie dans les User Secrets.");
@@ -113,7 +118,7 @@ public static class IdentityInitializer
             LastName = lastName,
             JoinedAt = joinedAt,
             ContractType = contractType!,
-            Specialty = role == ClinicRoles.Doctor ? specialty : null,
+            Specialty = ClinicRoles.Doctors.Contains(role) ? specialty : null,
             DoctorId = doctorId,
             IsActive = true
         });

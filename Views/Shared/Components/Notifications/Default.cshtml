@@ -1,20 +1,16 @@
 @model NotificationSummary
 <div class="dropdown notification-dropdown">
-    <button class="btn notification-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+    <button class="btn notification-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications (@Model.Count non lues)">
         <svg class="notification-bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
-        @if (Model.Count > 0) { <span class="notification-count">@(Model.Count > 9 ? "9+" : Model.Count)</span> }
+        @if (Model.Count > 0) { <span class="notification-count">@(Model.Count > 9 ? "9+" : Model.Count.ToString())</span> }
     </button>
     <div class="dropdown-menu dropdown-menu-end notification-menu">
         <div class="notification-menu-head"><strong>Notifications</strong><span>@Model.Count</span></div>
-        @if (Model.Count == 0)
+        @if (Model.Count == 0) { <div class="notification-empty"><span>✓</span><div><strong>Tout est à jour</strong><small>Aucune notification non lue.</small></div></div> }
+        @foreach (var item in Model.Recent)
         {
-            <div class="notification-empty"><span>✓</span><div><strong>Tout est à jour</strong><small>@Model.Message</small></div></div>
+            <a class="notification-item" asp-controller="Notifications" asp-action="Index"><span class="notification-item-icon">●</span><span><strong>@item.Title</strong><small>@item.Message</small></span><b>→</b></a>
         }
-        else
-        {
-            <a class="notification-item" asp-controller="@Model.Controller" asp-action="@Model.Action">
-                <span class="notification-item-icon">●</span><span><strong>@Model.Title</strong><small>@Model.Message</small></span><b>→</b>
-            </a>
-        }
+        <a class="dropdown-item text-center py-3 border-top" asp-controller="Notifications" asp-action="Index">Voir toutes les notifications</a>
     </div>
 </div>

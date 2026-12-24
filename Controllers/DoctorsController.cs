@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Gestion_De_Clinique.Controllers;
 
-[Authorize(Roles = ClinicRoles.Secretary + "," + ClinicRoles.Doctor + "," + ClinicRoles.MedicalAssistant)]
+[Authorize(Roles = ClinicRoles.ClinicalRoles)]
 public sealed class DoctorsController(ClinicDbContext db) : Controller
 {
     public async Task<IActionResult> Index(string? search)
@@ -45,7 +45,14 @@ public sealed class DoctorsController(ClinicDbContext db) : Controller
     {
         if (id != doctor.Id) return BadRequest();
         if (!ModelState.IsValid) return View("Form", doctor);
-        db.Doctors.Update(doctor);
+        var existing = await db.Doctors.FindAsync(id);
+        if (existing is null) return NotFound();
+        existing.FirstName = doctor.FirstName;
+        existing.LastName = doctor.LastName;
+        existing.Specialty = doctor.Specialty;
+        existing.Phone = doctor.Phone;
+        existing.Email = doctor.Email;
+        existing.IsActive = doctor.IsActive;
         await db.SaveChangesAsync();
         TempData["Success"] = "La fiche du médecin a été mise à jour.";
         return RedirectToAction(nameof(Index));
