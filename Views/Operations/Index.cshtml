@@ -1,0 +1,13 @@
+@model OperationListModel
+@{ ViewData["Title"] = Model.Definition.Title; var fields = Model.Definition.Fields.Where(f => f.Kind != "textarea").Take(4).ToList(); }
+<div class="page-heading"><div><div class="eyebrow">@ClinicPoles.All.First(p => p.Code == Model.Definition.Pole).Name</div><h1>@Model.Definition.Title</h1><p>Consultez les enregistrements et leur état.</p></div>
+@if (Model.CanWrite) { <a asp-action="Create" asp-route-module="@Model.Definition.Key" class="btn btn-primary">＋ Nouvel enregistrement</a> }</div>
+<section class="panel">
+<div class="list-toolbar"><div><h2 class="panel-title">Liste des enregistrements</h2><div class="panel-subtitle">Page @Model.Page</div></div>
+<form method="get" class="search-form"><input type="hidden" name="module" value="@Model.Definition.Key"/><input class="form-control" name="search" value="@Model.Search" placeholder="Référence ou libellé"/><select class="form-select" name="status"><option value="">Tous les états</option>@foreach (var state in Model.Definition.Statuses) { <option value="@state" selected="@(state == Model.Status)">@state</option> }</select><button type="submit" class="btn btn-outline-secondary">Filtrer</button></form></div>
+@if (Model.Rows.Count == 0) { <div class="empty-state">Aucun enregistrement ne correspond à ce filtre.</div> }
+else { <div class="table-responsive"><table class="table soft-table"><thead><tr><th>Réf.</th>@foreach (var field in fields) { <th>@field.Label</th> }<th>État</th><th></th></tr></thead><tbody>
+@foreach (var row in Model.Rows) { <tr><td>#@row.Id</td>@foreach (var value in row.Values) { <td>@(string.IsNullOrWhiteSpace(value) ? "—" : value)</td> }<td><span class="status-pill status-confirmed">@row.Status</span></td><td><a asp-action="Details" asp-route-module="@Model.Definition.Key" asp-route-id="@row.Id" class="btn btn-sm btn-outline-secondary">@(Model.CanWrite ? "Ouvrir" : "Consulter")</a></td></tr> }
+</tbody></table></div> }
+<div class="d-flex gap-2 mt-3">@if (Model.Page > 1) { <a class="btn btn-outline-secondary" asp-action="Index" asp-route-module="@Model.Definition.Key" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-page="@(Model.Page-1)">Précédent</a> } @if (Model.HasNext) { <a class="btn btn-outline-secondary" asp-action="Index" asp-route-module="@Model.Definition.Key" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-page="@(Model.Page+1)">Suivant</a> }</div>
+</section>
