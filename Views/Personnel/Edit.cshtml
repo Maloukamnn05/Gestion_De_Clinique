@@ -10,7 +10,7 @@
         <div class="col-md-6"><label asp-for="Role" class="form-label">Fonction</label><input asp-for="Role" class="form-control" readonly/><div class="form-text">Pour préserver les droits d’accès, le rôle se modifie dans la gestion des comptes.</div></div>
         <div class="col-md-4"><label asp-for="JoinedAt" class="form-label">Date d’entrée</label><input asp-for="JoinedAt" type="date" class="form-control"/><span asp-validation-for="JoinedAt"></span></div>
         <div class="col-md-4"><label asp-for="ContractType" class="form-label">Type de contrat</label><select asp-for="ContractType" class="form-select">@foreach (var contract in (IEnumerable<string>)ViewBag.ContractTypes) { <option value="@contract">@contract</option> }</select></div>
-        <div class="col-md-4" hidden="@(Model.Role != ClinicRoles.Doctor)"><label asp-for="Specialty" class="form-label">Spécialité</label><input asp-for="Specialty" class="form-control"/><span asp-validation-for="Specialty"></span></div>
+        <div class="col-md-4" hidden="@(!ClinicRoles.Doctors.Contains(Model.Role))"><label asp-for="Specialty" class="form-label">Spécialité</label><input asp-for="Specialty" class="form-control"/><span asp-validation-for="Specialty"></span></div>
         <div class="col-12"><div class="form-check"><input asp-for="IsActive" class="form-check-input"/><label asp-for="IsActive" class="form-check-label">Membre actif dans la clinique</label></div><div class="form-text">Désactiver la fiche suspend également l’accès de ce membre.</div></div>
     </div>
     <div class="d-flex gap-2 mt-4"><button type="submit" class="btn btn-primary">Enregistrer les modifications</button><a asp-action="Index" class="btn btn-outline-secondary">Annuler</a></div>

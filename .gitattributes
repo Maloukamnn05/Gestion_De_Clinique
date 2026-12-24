@@ -3,6 +3,10 @@
 ###############################################################################
 * text=auto
 
+# Generated deliverables and image assets must not be scanned as text.
+*.pdf binary
+*.png binary
+
 ###############################################################################
 # Set default behavior for command prompt diff.
 #
