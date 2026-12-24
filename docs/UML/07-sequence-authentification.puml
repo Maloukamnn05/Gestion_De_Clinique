@@ -1,0 +1,41 @@
+@startuml
+title Clinique EMSI — Séquence : authentification et premier accès
+actor Utilisateur
+boundary "Écran de connexion" as UI
+control AccountController as Account
+participant "ASP.NET Core Identity" as Identity
+database "SQL Server" as DB
+control "Middleware de mot de passe" as Middleware
+
+Utilisateur -> UI : Sélectionne son rôle
+UI -> Utilisateur : Affiche le formulaire de connexion
+Utilisateur -> UI : E-mail + mot de passe
+UI -> Account : POST Login(role, email, password)
+Account -> Account : Vérifier que le rôle sélectionné existe
+Account -> Identity : PasswordSignInAsync()
+Identity -> DB : Charger le compte / valider le mot de passe
+DB --> Identity : Compte et empreinte
+Identity --> Account : Authentification réussie / échec
+alt Mot de passe incorrect ou compte verrouillé
+  Account --> UI : Erreur d'identification
+else Connexion réussie
+  Account -> Identity : Vérifier l'appartenance au rôle sélectionné
+  alt Rôle sélectionné non attribué au compte
+    Account -> Identity : SignOutAsync()
+    Account --> UI : Refuser la connexion
+  else Rôle conforme
+    alt MustChangePassword = true
+      Account --> UI : Rediriger vers changement de mot de passe
+      Utilisateur -> UI : Saisir ancien et nouveau mot de passe
+      UI -> Account : POST ChangePassword
+      Account -> Identity : ChangePasswordAsync()
+      Identity -> DB : Mettre à jour l'empreinte et le drapeau
+      DB --> Identity : Confirmation
+      Identity --> Account : Succès
+      Account --> UI : Redirection vers tableau de bord du rôle
+    else Premier accès déjà effectué
+      Account --> UI : Redirection vers tableau de bord du rôle
+    end
+  end
+end
+@enduml

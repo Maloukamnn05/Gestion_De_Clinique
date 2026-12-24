@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Gestion_De_Clinique.Controllers;
 
-[Authorize(Roles = ClinicRoles.Administrator)]
+[Authorize(Roles = ClinicRoles.HrRoles)]
 public sealed class PersonnelController(ClinicDbContext db, UserManager<ClinicUser> users) : Controller
 {
     public async Task<IActionResult> Index(string? search, string? role)
@@ -86,7 +86,7 @@ public sealed class PersonnelController(ClinicDbContext db, UserManager<ClinicUs
             ModelState.AddModelError(nameof(model.JoinedAt), "La date d’entrée ne peut pas être dans le futur.");
         if (!ClinicContractTypes.All.Contains(model.ContractType))
             ModelState.AddModelError(nameof(model.ContractType), "Sélectionnez un type de contrat valide.");
-        if (model.Role == ClinicRoles.Doctor && string.IsNullOrWhiteSpace(model.Specialty))
+        if (ClinicRoles.Doctors.Contains(model.Role) && string.IsNullOrWhiteSpace(model.Specialty))
             ModelState.AddModelError(nameof(model.Specialty), "La spécialité est obligatoire pour un médecin.");
         if (!ModelState.IsValid)
             return View(model);
@@ -102,11 +102,11 @@ public sealed class PersonnelController(ClinicDbContext db, UserManager<ClinicUs
         profile.LastName = model.LastName.Trim();
         profile.JoinedAt = model.JoinedAt;
         profile.ContractType = model.ContractType;
-        profile.Specialty = model.Role == ClinicRoles.Doctor ? model.Specialty!.Trim() : null;
+        profile.Specialty = ClinicRoles.Doctors.Contains(model.Role) ? model.Specialty!.Trim() : null;
         profile.IsActive = model.IsActive;
         profile.User.DisplayName = $"{profile.FirstName} {profile.LastName}";
         profile.User.LockoutEnabled = true;
-        if (model.Role == ClinicRoles.Doctor)
+        if (ClinicRoles.Doctors.Contains(model.Role))
         {
             if (profile.Doctor is null)
             {

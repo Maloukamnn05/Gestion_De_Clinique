@@ -1,0 +1,43 @@
+@startuml
+title Clinique EMSI — Séquence : rendez-vous et compte rendu
+actor Secrétaire
+actor Médecin
+boundary "Interface MVC" as UI
+control AppointmentsController as Appointments
+control ConsultationsController as Consultations
+control MedicalRecordsController as Records
+database "ClinicDbContext / SQL Server" as DB
+
+Secrétaire -> UI : Saisir le rendez-vous
+UI -> Appointments : POST Create(Appointment)
+Appointments -> DB : Vérifier le créneau actif
+DB --> Appointments : Disponible / occupé
+alt Créneau libre et formulaire valide
+  Appointments -> DB : INSERT Appointment (Planned)
+  DB --> Appointments : Id du rendez-vous
+  Appointments --> UI : Confirmation
+else Créneau occupé ou formulaire invalide
+  Appointments --> UI : Erreur et formulaire à corriger
+end
+Médecin -> UI : Ouvrir son agenda
+UI -> Appointments : GET Index
+Appointments -> DB : Rendez-vous du médecin connecté
+DB --> Appointments : Liste des rendez-vous
+Appointments --> UI : Afficher l'agenda
+Médecin -> UI : Créer compte rendu depuis le rendez-vous
+UI -> Consultations : POST Create(Consultation)
+Consultations -> DB : Vérifier consultation existante
+DB --> Consultations : Absente / déjà créée
+alt Aucune consultation existante et données valides
+  Consultations -> DB : INSERT Consultation
+  Consultations -> DB : UPDATE Appointment.Status = Completed
+  DB --> Consultations : Enregistrement confirmé
+  Consultations --> UI : Rediriger vers dossier du patient
+else Consultation déjà existante ou formulaire invalide
+  Consultations --> UI : Afficher erreur / formulaire
+end
+UI -> Records : GET Details(patientId)
+Records -> DB : Patient + rendez-vous + comptes rendus
+DB --> Records : Dossier médical
+Records --> UI : Afficher le dossier
+@enduml

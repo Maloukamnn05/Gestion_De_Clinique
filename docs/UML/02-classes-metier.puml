@@ -1,0 +1,97 @@
+@startuml
+title Clinique EMSI — Diagramme de classes métier
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide methods
+
+class Patient {
+  +Id : int
+  +FirstName : string
+  +LastName : string
+  +BirthDate : DateTime?
+  +Phone : string?
+  +Email : string?
+  +Address : string?
+  +AdministrativeNotes : string?
+  +CreatedAtUtc : DateTime
+}
+class Doctor {
+  +Id : int
+  +FirstName : string
+  +LastName : string
+  +Specialty : string
+  +Phone : string?
+  +Email : string?
+  +IsActive : bool
+}
+class Appointment {
+  +Id : int
+  +PatientId : int
+  +DoctorId : int
+  +StartsAt : DateTime
+  +Reason : string
+  +Status : AppointmentStatus
+}
+class Consultation {
+  +Id : int
+  +AppointmentId : int
+  +Observations : string?
+  +Diagnosis : string?
+  +CreatedAtUtc : DateTime
+}
+class ClinicUser <<ASP.NET Identity>> {
+  +Id : string
+  +UserName : string?
+  +Email : string?
+  +DisplayName : string
+  +MustChangePassword : bool
+  +LockoutEnd : DateTimeOffset?
+}
+class IdentityRole <<ASP.NET Identity>> {
+  +Id : string
+  +Name : string?
+}
+class StaffProfile {
+  +Id : int
+  +UserId : string
+  +FirstName : string
+  +LastName : string
+  +JoinedAt : DateOnly
+  +ContractType : string
+  +Specialty : string?
+  +DoctorId : int?
+  +IsActive : bool
+}
+class AttendanceRecord {
+  +Id : int
+  +StaffProfileId : int
+  +AttendanceDate : DateOnly
+  +CheckIn : TimeOnly?
+  +CheckOut : TimeOnly?
+  +Status : AttendanceStatus
+  +Note : string?
+}
+enum AppointmentStatus {
+  Planned
+  Confirmed
+  Completed
+  Cancelled
+  Missed
+}
+enum AttendanceStatus {
+  Present
+  Late
+  Absent
+  Leave
+}
+
+Patient "1" -- "0..*" Appointment : possède
+Doctor "1" -- "0..*" Appointment : reçoit
+Appointment "1" -- "0..1" Consultation : donne lieu à
+ClinicUser "1" -- "0..1" StaffProfile : profil professionnel
+Doctor "0..1" -- "0..1" StaffProfile : profil médecin lié
+StaffProfile "1" -- "0..*" AttendanceRecord : pointages
+ClinicUser "0..*" -- "0..*" IdentityRole : rôles (Identity)
+Appointment --> AppointmentStatus
+AttendanceRecord --> AttendanceStatus
+@enduml

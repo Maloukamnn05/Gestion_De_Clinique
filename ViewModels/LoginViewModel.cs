@@ -5,7 +5,10 @@ namespace Gestion_De_Clinique.ViewModels;
 public sealed class LoginViewModel
 {
     [Required]
-    public string SelectedRole { get; set; } = ClinicRoleOptions.Doctor;
+    public string SelectedPole { get; set; } = string.Empty;
+
+    [Required]
+    public string SelectedRole { get; set; } = string.Empty;
 
     [Required, EmailAddress]
     public string Email { get; set; } = string.Empty;
@@ -18,9 +21,5 @@ public sealed class LoginViewModel
 
 public static class ClinicRoleOptions
 {
-    public const string Administrator = "Administrateur";
-    public const string Secretary = "Secrétaire";
-    public const string Doctor = "Médecin";
-    public const string MedicalAssistant = "Assistant médical";
-    public static readonly string[] All = [Administrator, Secretary, Doctor, MedicalAssistant];
+    public static readonly string[] All = Gestion_De_Clinique.Data.ClinicRoles.All;
 }
