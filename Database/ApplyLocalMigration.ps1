@@ -26,17 +26,19 @@ foreach ($file in @($preflightPath, $migrationPath)) {
     if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Script manquant : $file" }
 }
 # Windows integrated security; no login/password in the repository.
+# Use canonical ADO.NET keywords via the indexer: Windows PowerShell adapts
+# DbConnectionStringBuilder as a dictionary and rejects CLR names (e.g. DataSource).
 Add-Type -AssemblyName System.Data
 $builder = New-Object System.Data.SqlClient.SqlConnectionStringBuilder
-$builder.DataSource = $ServerInstance
-$builder.InitialCatalog = $Database
-$builder.IntegratedSecurity = $true
-$builder.Encrypt = $true
+$builder['Data Source'] = $ServerInstance
+$builder['Initial Catalog'] = $Database
+$builder['Integrated Security'] = $true
+$builder['Encrypt'] = $true
 # SQL Server local often uses its self-signed certificate.
-$builder.TrustServerCertificate = $true
-$builder.ConnectTimeout = 15
-$builder.ApplicationName = 'CliniqueEMSI-LocalMigration'
-$connection = [System.Data.SqlClient.SqlConnection]::new($builder.ConnectionString)
+$builder['TrustServerCertificate'] = $true
+$builder['Connect Timeout'] = 15
+$builder['Application Name'] = 'CliniqueEMSI-LocalMigration'
+$connection = [System.Data.SqlClient.SqlConnection]::new($builder.ToString())
 
 function Invoke-ReadTable {
     param([string]$Sql)
