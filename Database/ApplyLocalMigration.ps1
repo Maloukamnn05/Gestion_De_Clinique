@@ -107,11 +107,11 @@ try {
     Invoke-SqlFile $migrationPath
 
     $after = Invoke-ReadTable ([System.IO.File]::ReadAllText($preflightPath, [System.Text.Encoding]::UTF8))
-    $marker = Invoke-ReadTable "SELECT COUNT(*) AS Applied FROM dbo.DatabaseMigrations WHERE Version=N'20261224_PolesAndOperations';"
-    if ($after.Rows.Count -ne 1 -or [int]$after.Rows[0]['TablesExtensionPresentes'] -ne 17 -or [int]$marker.Rows[0]['Applied'] -ne 1) {
+    $marker = Invoke-ReadTable "SELECT COUNT(*) AS Applied FROM dbo.DatabaseMigrations WHERE Version IN (N'20261224_PolesAndOperations', N'20261227_SixRoles');"
+    if ($after.Rows.Count -ne 1 -or [int]$after.Rows[0]['TablesExtensionPresentes'] -ne 17 -or [int]$marker.Rows[0]['Applied'] -ne 2) {
         throw 'Verification post-migration incomplete. Conserver la sauvegarde et examiner le schema.'
     }
-    Write-Host 'Migration confirmee : 17 tables presentes et version enregistree.'
+    Write-Host 'Migration confirmee : 17 tables presentes et catalogue de six roles enregistre.'
     $after | Format-Table -AutoSize | Out-Host
     foreach ($count in @('Comptes','Patients','Medecins','RendezVous','Personnel')) {
         if ($before.Rows[0][$count] -ne $after.Rows[0][$count]) {
@@ -119,7 +119,7 @@ try {
         }
     }
     Write-Host "Sauvegarde conservee : $backup"
-    Write-Host 'Relancer le projet pour initialiser les roles Identity manquants.'
+    Write-Host 'Relancer le projet avec les six profils. Les anciens comptes sans role valide restent archives.'
 } catch {
     throw ("Migration interrompue : " + $_.Exception.Message)
 } finally {

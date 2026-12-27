@@ -11,6 +11,7 @@ sqlcmd -S localhost -E -b -f 65001 -i Database/InitialSchema.sql
 sqlcmd -S localhost -E -b -f 65001 -i Database/IdentitySchema.sql
 sqlcmd -S localhost -E -b -f 65001 -i Database/PersonnelSchema.sql
 sqlcmd -S localhost -E -b -f 65001 -i Database/Migrations/20261214_AddPatientAdministrativeNotes.sql
+sqlcmd -S localhost -E -d GestionCliniqueDb -b -f 65001 -i Database/Migrations/20261224_PolesAndOperations.sql
 ```
 
 Ces commandes peuvent être rejouées. Pour une installation neuve, configurer les comptes de démonstration dans User Secrets puis lancer l’application une fois afin que les profils des comptes soient créés. Le script `Database/DemoData.sql` peut ensuite charger le jeu fictif. Il ne s’exécute pas automatiquement au démarrage.
@@ -48,9 +49,9 @@ La configuration locale par défaut utilise `Server=localhost`, l’authentifica
 
 ## Identités, rôles et données sensibles
 
-Le catalogue de rôles est : `Administrateur`, `Médecin`, `Secrétaire` et `Assistant médical`. Les comptes de démonstration initiaux configurables sont un administrateur, quatre médecins, trois secrétaires et trois assistants médicaux. Leurs sections sont définies dans le README racine et sont configurées dans .NET User Secrets. L’initialiseur crée les comptes et leurs profils uniquement lorsque les identifiants sont configurés localement. Les autres comptes se créent dans l’application par l’administrateur. Les secrets ne doivent jamais être committés.
+Le catalogue est limité à six rôles : Administrateur, Directeur général, Secrétaire d'accueil, Infirmière, Médecin et Comptable. Un même compte ne peut utiliser qu'un rôle. Six sections Bootstrap optionnelles sont définies dans le README racine; les comptes sont créés uniquement si leurs secrets sont configurés localement. Aucun mot de passe n'est committé.
 
-Les autorisations sont vérifiées côté serveur. L’administrateur gère les utilisateurs, le personnel et le pointage, sans accès médical. La secrétaire peut gérer les patients et rendez-vous et consulter les dossiers en lecture seule. Le médecin consulte son agenda et peut créer ou modifier les comptes rendus de ses propres rendez-vous. L’assistant médical consulte les informations permises par son rôle.
+L'administrateur gère les comptes, le personnel, le pointage et les équipements. Le directeur consulte les statistiques agrégées. La secrétaire gère les patients administrativement et les rendez-vous sans consulter les diagnostics. Le médecin gère ses consultations et prescriptions. L'infirmière accède aux soins et au suivi médical autorisé; le comptable gère factures, paiements, mutuelles et fournisseurs.
 
 Tout compte de démarrage nouvellement créé doit changer son mot de passe temporaire à sa première connexion. La règle de mot de passe exige 10 caractères minimum, avec majuscule, minuscule, chiffre et symbole. Le prototype académique n’est pas conçu ni autorisé pour stocker de véritables données médicales.
 
@@ -85,7 +86,7 @@ sqlcmd -S Malouka -E -d GestionCliniqueDb -b -f 65001 -i Database/Migrations/202
 sqlcmd -S Malouka -E -d GestionCliniqueDb -b -f 65001 -i Database/Migrations/20261224_PolesAndOperations.sql
 ```
 
-La migration crée 17 tables supplémentaires, conserve les données historiques et le portail/tâches locaux, vérifie les rattachements des 23 rôles et peut être rejouée. Une table incompatible ou un conflit de rattachement provoque un arrêt au lieu d'une modification destructive. Les rôles Identity manquants sont initialisés par l'application au lancement.
+La migration crée 17 tables supplémentaires, conserve les données historiques et le portail/tâches locaux, vérifie les rattachements des six rôles et peut être rejouée. Une table incompatible ou un conflit de rattachement provoque un arrêt au lieu d'une modification destructive. Les rôles Identity manquants sont initialisés par l'application au lancement.
 
 Vérifier ensuite la connexion locale du projet :
 
@@ -94,4 +95,4 @@ dotnet user-secrets set "ConnectionStrings:ClinicDatabase" "Server=Malouka;Datab
 dotnet run
 ```
 
-Ne configurer cette chaîne que sur le poste local, en remplaçant le nom d'instance par celui vérifié. La configuration Git reste inchangée. Voir docs/Refonte_Poles.md pour l'intégration de la copie locale non publiée. La migration ne fusionne pas automatiquement les changements de code du portail patient.
+Ne configurer cette chaîne que sur le poste local, en remplaçant le nom d'instance par celui vérifié. La configuration Git reste inchangée. Voir docs/Refonte_Poles.md pour l'intégration de la copie locale non publiée. La migration ne fusionne pas automatiquement les changements de code non publiés; conserver les données métier locales, pas les anciennes routes de connexion patient.

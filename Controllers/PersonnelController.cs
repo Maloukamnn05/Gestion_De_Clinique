@@ -23,7 +23,8 @@ public sealed class PersonnelController(ClinicDbContext db, UserManager<ClinicUs
         foreach (var profile in profiles)
         {
             var profileRoles = await users.GetRolesAsync(profile.User!);
-            var staffRole = profileRoles.FirstOrDefault(ClinicRoles.StaffRoles.Contains) ?? "Personnel";
+            if (!ClinicRoles.HasSingleRole(profileRoles) || !profileRoles.Any(ClinicRoles.StaffRoles.Contains)) continue;
+            var staffRole = profileRoles.Single();
             var fullName = $"{profile.FirstName} {profile.LastName}";
             if (!string.IsNullOrWhiteSpace(search)
                 && !fullName.Contains(search, StringComparison.CurrentCultureIgnoreCase)
@@ -59,6 +60,7 @@ public sealed class PersonnelController(ClinicDbContext db, UserManager<ClinicUs
         var profile = await db.StaffProfiles.Include(item => item.User).FirstOrDefaultAsync(item => item.Id == id);
         if (profile?.User is null) return NotFound();
         var roles = await users.GetRolesAsync(profile.User);
+        if (!ClinicRoles.HasSingleRole(roles) || !roles.Any(ClinicRoles.StaffRoles.Contains)) return NotFound();
         var model = new StaffProfileEditViewModel
         {
             Id = profile.Id,

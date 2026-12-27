@@ -1,7 +1,7 @@
 @model DashboardViewModel
-@{ ViewData["Title"] = "Espace assistant médical"; }
+@{ ViewData["Title"] = "Espace infirmier"; }
 <div class="page-heading">
-    <div><div class="eyebrow">ASSISTANCE MÉDICALE</div><h1>Bonjour, @(User.FindFirst("DisplayName")?.Value ?? User.Identity?.Name)</h1><p>Retrouvez les rendez-vous et les dossiers utiles à l’accompagnement des soins.</p></div>
+    <div><div class="eyebrow">SOINS INFIRMIERS</div><h1>Bonjour, @(User.FindFirst("DisplayName")?.Value ?? User.Identity?.Name)</h1><p>Retrouvez les rendez-vous et les dossiers utiles à l’accompagnement des soins.</p></div>
     <a asp-controller="Appointments" asp-action="Index" class="btn btn-primary">Consulter les rendez-vous</a>
 </div>
 <div class="row g-3 mb-4">

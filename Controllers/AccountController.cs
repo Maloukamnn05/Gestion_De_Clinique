@@ -22,23 +22,23 @@ public sealed class AccountController(SignInManager<ClinicUser> signInManager) :
     public async Task<IActionResult> Login(LoginViewModel model, string? returnUrl = null)
     {
         ViewData["ReturnUrl"] = returnUrl;
-        ViewData["LoginStep"] = true;
-        if (!ClinicPoles.All.Any(p => p.Code == model.SelectedPole && p.Roles.Contains(model.SelectedRole)))
+        ViewData["LoginStep"] = ClinicPoles.IsValidSelection(model.SelectedPole, model.SelectedRole);
+        if (!(ViewData["LoginStep"] is true))
             ModelState.AddModelError(nameof(model.SelectedRole), "Sélectionnez un profil valide.");
         if (!ModelState.IsValid)
             return View(model);
 
+        var user = await signInManager.UserManager.FindByEmailAsync(model.Email);
+        var roles = user is null ? Array.Empty<string>() : (await signInManager.UserManager.GetRolesAsync(user)).ToArray();
+        if (user is null || !ClinicRoles.HasSingleRole(roles) || !roles.Contains(model.SelectedRole))
+        {
+            ModelState.AddModelError(string.Empty, "Adresse e-mail, mot de passe ou profil incorrect.");
+            return View(model);
+        }
         var result = await signInManager.PasswordSignInAsync(
-            model.Email, model.Password, model.RememberMe, lockoutOnFailure: true);
+            user, model.Password, model.RememberMe, lockoutOnFailure: true);
         if (result.Succeeded)
         {
-            var user = await signInManager.UserManager.FindByEmailAsync(model.Email);
-            if (user is null || !await signInManager.UserManager.IsInRoleAsync(user, model.SelectedRole))
-            {
-                await signInManager.SignOutAsync();
-                ModelState.AddModelError(string.Empty, "Ces identifiants ne correspondent pas au profil sélectionné.");
-                return View(model);
-            }
             if (user.MustChangePassword)
                 return RedirectToAction(nameof(ChangePassword));
             return Url.IsLocalUrl(returnUrl) ? Redirect(returnUrl!) : RedirectToAction("Index", "Dashboard");
@@ -46,7 +46,7 @@ public sealed class AccountController(SignInManager<ClinicUser> signInManager) :
 
         ModelState.AddModelError(string.Empty, result.IsLockedOut
             ? "Le compte est temporairement verrouillé. Réessayez plus tard."
-            : "Adresse e-mail ou mot de passe incorrect.");
+            : "Adresse e-mail, mot de passe ou profil incorrect.");
         return View(model);
     }
 

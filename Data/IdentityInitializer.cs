@@ -13,6 +13,9 @@ public static class IdentityInitializer
         await db.Database.CanConnectAsync();
 
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+        var storedRoles = await roleManager.Roles.Select(r => r.Name).ToListAsync();
+        if (storedRoles.Any(r => r is null || !ClinicRoles.All.Contains(r)))
+            throw new InvalidOperationException("Ancien catalogue de rôles détecté. Exécutez Database/ApplyLocalMigration.ps1 après sauvegarde.");
         foreach (var role in ClinicRoles.All)
         {
             if (!await roleManager.RoleExistsAsync(role))
@@ -24,17 +27,17 @@ public static class IdentityInitializer
         }
 
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ClinicUser>>();
-        await EnsureBootstrapUserAsync(userManager, db, configuration, "AdminBootstrap", ClinicRoles.Administrator, staff: false);
-        await EnsureBootstrapUserAsync(userManager, db, configuration, "DoctorBootstrap", ClinicRoles.Doctor, staff: true);
-        await EnsureBootstrapUserAsync(userManager, db, configuration, "SecretaryBootstrap", ClinicRoles.Secretary, staff: true);
-        await EnsureBootstrapUserAsync(userManager, db, configuration, "DoctorSecondBootstrap", ClinicRoles.Doctor, staff: true);
-        await EnsureBootstrapUserAsync(userManager, db, configuration, "SecretarySecondBootstrap", ClinicRoles.Secretary, staff: true);
-        await EnsureBootstrapUserAsync(userManager, db, configuration, "MedicalAssistantBootstrap", ClinicRoles.MedicalAssistant, staff: true);
-        await EnsureBootstrapUserAsync(userManager, db, configuration, "DoctorThirdBootstrap", ClinicRoles.Doctor, staff: true);
-        await EnsureBootstrapUserAsync(userManager, db, configuration, "DoctorFourthBootstrap", ClinicRoles.Doctor, staff: true);
-        await EnsureBootstrapUserAsync(userManager, db, configuration, "SecretaryThirdBootstrap", ClinicRoles.Secretary, staff: true);
-        await EnsureBootstrapUserAsync(userManager, db, configuration, "MedicalAssistantSecondBootstrap", ClinicRoles.MedicalAssistant, staff: true);
-        await EnsureBootstrapUserAsync(userManager, db, configuration, "MedicalAssistantThirdBootstrap", ClinicRoles.MedicalAssistant, staff: true);
+        var bootstrap = new (string Section, string Role, bool Staff)[]
+        {
+            ("AdminBootstrap", ClinicRoles.Administrator, false),
+            ("DirectorBootstrap", ClinicRoles.GeneralDirector, true),
+            ("SecretaryBootstrap", ClinicRoles.Secretary, true),
+            ("NurseBootstrap", ClinicRoles.Nurse, true),
+            ("DoctorBootstrap", ClinicRoles.Doctor, true),
+            ("AccountantBootstrap", ClinicRoles.Accountant, true)
+        };
+        foreach (var (section, role, staff) in bootstrap)
+            await EnsureBootstrapUserAsync(userManager, db, configuration, section, role, staff);
     }
 
     private static async Task EnsureBootstrapUserAsync(
@@ -49,7 +52,11 @@ public static class IdentityInitializer
         var firstName = configuration[$"{section}:FirstName"] ?? "Compte";
         var lastName = configuration[$"{section}:LastName"] ?? "Démonstration";
         var displayName = configuration[$"{section}:DisplayName"] ?? $"{firstName} {lastName}";
+        await using var transaction = await db.Database.BeginTransactionAsync();
         var user = await userManager.FindByEmailAsync(email);
+        var isNew = user is null;
+        if (user is not null && (!ClinicRoles.HasSingleRole(await userManager.GetRolesAsync(user)) || !await userManager.IsInRoleAsync(user, role)))
+            throw new InvalidOperationException($"Le compte {email} existe avec un autre profil ou est archivé. Utilisez un compte autorisé distinct.");
         if (user is null)
         {
             user = new ClinicUser
@@ -66,7 +73,7 @@ public static class IdentityInitializer
                 throw new InvalidOperationException($"Impossible de créer le compte {role}: " + string.Join(", ", create.Errors.Select(e => e.Description)));
         }
 
-        if (!await userManager.IsInRoleAsync(user, role))
+        if (isNew)
         {
             var assign = await userManager.AddToRoleAsync(user, role);
             if (!assign.Succeeded)
@@ -74,7 +81,10 @@ public static class IdentityInitializer
         }
 
         if (!staff || await db.StaffProfiles.AnyAsync(profile => profile.UserId == user.Id))
+        {
+            await transaction.CommitAsync();
             return;
+        }
 
         if (user.DisplayName != displayName)
         {
@@ -123,5 +133,6 @@ public static class IdentityInitializer
             IsActive = true
         });
         await db.SaveChangesAsync();
+        await transaction.CommitAsync();
     }
 }

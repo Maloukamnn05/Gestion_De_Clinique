@@ -568,14 +568,14 @@ BEGIN
         Description nvarchar(500) NULL
     );
 END;
+-- Catalogue unique : cinq services, six profils. Les tables métier restent intactes.
+DECLARE @ExpectedPoles TABLE (Code nvarchar(30) PRIMARY KEY, Name nvarchar(100));
+INSERT @ExpectedPoles VALUES
+    (N'administration',N'Administration et accueil'),(N'direction',N'Direction'),
+    (N'medecine',N'Médecine'),(N'soins',N'Soins'),(N'finances',N'Finances');
+UPDATE p SET Name=e.Name FROM dbo.ClinicPoles p JOIN @ExpectedPoles e ON e.Code=p.Code;
 INSERT dbo.ClinicPoles(Code,Name)
-SELECT v.Code,v.Name FROM (VALUES
-    (N'administration',N'Pôle administratif'),(N'direction',N'Pôle direction'),
-    (N'medecine',N'Pôle médical'),(N'soins',N'Pôle des soins'),
-    (N'finances',N'Pôle financier'),(N'technique',N'Pôle médico-technique'),
-    (N'patients',N'Espace patients')
-) v(Code,Name)
-WHERE NOT EXISTS (SELECT 1 FROM dbo.ClinicPoles p WHERE p.Code = v.Code);
+SELECT e.Code,e.Name FROM @ExpectedPoles e WHERE NOT EXISTS (SELECT 1 FROM dbo.ClinicPoles p WHERE p.Code=e.Code);
 IF OBJECT_ID(N'dbo.ClinicPoleRoles', N'U') IS NULL
 BEGIN
     CREATE TABLE dbo.ClinicPoleRoles (
@@ -586,35 +586,75 @@ END;
 DECLARE @ExpectedPoleRoles TABLE (PoleCode nvarchar(30), RoleName nvarchar(256) PRIMARY KEY);
 INSERT @ExpectedPoleRoles(PoleCode, RoleName) VALUES
     (N'administration',N'Administrateur'),
-    (N'administration',N'Directeur administratif'),
-    (N'administration',N'Responsable RH'),
-    (N'administration',N'Secrétaire'),
+    (N'administration',N'Secrétaire d''accueil'),
     (N'direction',N'Directeur général'),
-    (N'medecine',N'Directeur médical'),
     (N'medecine',N'Médecin'),
-    (N'medecine',N'Médecin généraliste'),
-    (N'medecine',N'Médecin spécialiste'),
-    (N'medecine',N'Médecin-chef'),
-    (N'soins',N'Assistant médical'),
-    (N'soins',N'Infirmier'),
-    (N'soins',N'Responsable des soins'),
-    (N'finances',N'Comptable'),
-    (N'finances',N'Directeur financier'),
-    (N'finances',N'Responsable facturation'),
-    (N'finances',N'Responsable mutuelles'),
-    (N'technique',N'Gestionnaire de stock'),
-    (N'technique',N'Maintenance et hygiène'),
-    (N'technique',N'Pharmacien'),
-    (N'technique',N'Responsable des services techniques'),
-    (N'technique',N'Responsable informatique'),
-    (N'patients',N'Patient')
-;
-IF EXISTS (SELECT 1 FROM dbo.ClinicPoleRoles p JOIN @ExpectedPoleRoles e ON e.RoleName=p.RoleName
-           WHERE p.PoleCode<>e.PoleCode)
-    THROW 50006, 'Rattachement de role local incompatible. Verifier le catalogue avant migration.', 1;
-INSERT dbo.ClinicPoleRoles(PoleCode, RoleName)
+    (N'soins',N'Infirmière'),
+    (N'finances',N'Comptable');
+-- Repair the catalog and remove obsolete service/role metadata, never patient/business rows.
+DELETE p FROM dbo.ClinicPoleRoles p WHERE NOT EXISTS (SELECT 1 FROM @ExpectedPoleRoles e WHERE e.RoleName=p.RoleName COLLATE Latin1_General_100_BIN2);
+UPDATE p SET PoleCode=e.PoleCode FROM dbo.ClinicPoleRoles p JOIN @ExpectedPoleRoles e ON e.RoleName=p.RoleName;
+INSERT dbo.ClinicPoleRoles(PoleCode,RoleName)
 SELECT e.PoleCode,e.RoleName FROM @ExpectedPoleRoles e
 WHERE NOT EXISTS (SELECT 1 FROM dbo.ClinicPoleRoles p WHERE p.RoleName=e.RoleName);
+DELETE p FROM dbo.ClinicPoles p WHERE NOT EXISTS (SELECT 1 FROM @ExpectedPoles e WHERE e.Code=p.Code);
+
+-- Ensure canonical Identity roles. Preserve existing canonical role IDs.
+INSERT dbo.AspNetRoles(Id,Name,NormalizedName,ConcurrencyStamp)
+SELECT CONVERT(nvarchar(36),NEWID()), e.RoleName, UPPER(e.RoleName), CONVERT(nvarchar(36),NEWID())
+FROM @ExpectedPoleRoles e
+WHERE NOT EXISTS (SELECT 1 FROM dbo.AspNetRoles r WHERE r.NormalizedName=UPPER(e.RoleName));
+-- Only equivalent titles are migrated automatically. Distinct job functions are not promoted.
+DECLARE @Aliases TABLE (OldName nvarchar(256) PRIMARY KEY, NewName nvarchar(256));
+INSERT @Aliases VALUES
+    (N'Secrétaire',N'Secrétaire d''accueil'),
+    (N'Infirmier',N'Infirmière');
+DECLARE @Targets TABLE (UserId nvarchar(450), RoleName nvarchar(256), PRIMARY KEY NONCLUSTERED(UserId,RoleName));
+INSERT @Targets
+SELECT DISTINCT ur.UserId, COALESCE(a.NewName,e.RoleName)
+FROM dbo.AspNetUserRoles ur
+JOIN dbo.AspNetRoles r ON r.Id=ur.RoleId
+LEFT JOIN @Aliases a ON a.OldName=r.Name COLLATE Latin1_General_100_BIN2
+LEFT JOIN @ExpectedPoleRoles e ON e.RoleName=r.Name COLLATE Latin1_General_100_BIN2
+WHERE COALESCE(a.NewName,e.RoleName) IS NOT NULL;
+DECLARE @Single TABLE (UserId nvarchar(450) PRIMARY KEY, RoleName nvarchar(256));
+INSERT @Single SELECT UserId,MIN(RoleName) FROM @Targets GROUP BY UserId HAVING COUNT(*)=1;
+
+-- If an active admin existed, never silently leave the clinic without one.
+IF EXISTS (SELECT 1 FROM dbo.AspNetUsers u JOIN dbo.AspNetUserRoles ur ON ur.UserId=u.Id
+    JOIN dbo.AspNetRoles r ON r.Id=ur.RoleId WHERE r.Name=N'Administrateur' AND (u.LockoutEnd IS NULL OR u.LockoutEnd<=SYSUTCDATETIME()))
+AND NOT EXISTS (SELECT 1 FROM @Single s JOIN dbo.AspNetUsers u ON u.Id=s.UserId
+    WHERE s.RoleName=N'Administrateur' AND (u.LockoutEnd IS NULL OR u.LockoutEnd<=SYSUTCDATETIME()))
+    THROW 50009, 'Migration refusee : aucun administrateur actif avec un role unique ne resterait.', 1;
+
+-- Invalidate changed sessions. Accounts with no unambiguous supported role become
+-- historical archives; their IDs, passwords, staff, appointments and records are retained.
+DECLARE @Affected TABLE (UserId nvarchar(450) PRIMARY KEY);
+INSERT @Affected
+SELECT u.Id FROM dbo.AspNetUsers u
+LEFT JOIN @Single s ON s.UserId=u.Id
+WHERE (s.UserId IS NULL AND (u.LockoutEnd IS NULL OR u.LockoutEnd < CONVERT(datetimeoffset(7),'9999-12-31T23:59:59.9999999+00:00') OR u.LockoutEnabled=0))
+   OR EXISTS (SELECT 1 FROM dbo.AspNetUserRoles ur JOIN dbo.AspNetRoles r ON r.Id=ur.RoleId
+              WHERE ur.UserId=u.Id AND (s.UserId IS NULL OR r.Name IS NULL OR r.Name COLLATE Latin1_General_100_BIN2<>s.RoleName));
+UPDATE u SET SecurityStamp=CONVERT(nvarchar(36),NEWID()), ConcurrencyStamp=CONVERT(nvarchar(36),NEWID())
+FROM dbo.AspNetUsers u JOIN @Affected a ON a.UserId=u.Id;
+UPDATE u SET LockoutEnabled=1, LockoutEnd=CONVERT(datetimeoffset(7),'9999-12-31T23:59:59.9999999+00:00')
+FROM dbo.AspNetUsers u WHERE NOT EXISTS (SELECT 1 FROM @Single s WHERE s.UserId=u.Id);
+UPDATE d SET IsActive=0 FROM dbo.Doctors d JOIN dbo.StaffProfiles p ON p.DoctorId=d.Id
+WHERE NOT EXISTS (SELECT 1 FROM @Single s WHERE s.UserId=p.UserId);
+UPDATE p SET IsActive=0 FROM dbo.StaffProfiles p
+WHERE NOT EXISTS (SELECT 1 FROM @Single s WHERE s.UserId=p.UserId);
+DELETE ur FROM dbo.AspNetUserRoles ur JOIN dbo.AspNetRoles r ON r.Id=ur.RoleId
+WHERE NOT EXISTS (SELECT 1 FROM @Single s WHERE s.UserId=ur.UserId AND s.RoleName=r.Name COLLATE Latin1_General_100_BIN2);
+INSERT dbo.AspNetUserRoles(UserId,RoleId)
+SELECT s.UserId,r.Id FROM @Single s JOIN dbo.AspNetRoles r ON r.Name COLLATE Latin1_General_100_BIN2=s.RoleName
+WHERE NOT EXISTS (SELECT 1 FROM dbo.AspNetUserRoles ur WHERE ur.UserId=s.UserId AND ur.RoleId=r.Id);
+DELETE r FROM dbo.AspNetRoles r WHERE NOT EXISTS (SELECT 1 FROM @ExpectedPoleRoles e WHERE e.RoleName=r.Name COLLATE Latin1_General_100_BIN2);
+IF (SELECT COUNT(*) FROM dbo.AspNetRoles)<>6 OR (SELECT COUNT(*) FROM dbo.ClinicPoles)<>5 OR (SELECT COUNT(*) FROM dbo.ClinicPoleRoles)<>6
+    THROW 50008, 'Catalogue des six roles incomplet.', 1;
+IF NOT EXISTS (SELECT 1 FROM dbo.DatabaseMigrations WHERE Version=N'20261227_SixRoles')
+    INSERT dbo.DatabaseMigrations(Version,Description,AppliedAtUtc)
+    VALUES (N'20261227_SixRoles',N'Six profils internes, retrait des anciens acces sans suppression des historiques',SYSUTCDATETIME());
 IF OBJECT_ID(N'dbo.ClinicNotifications', N'U') IS NULL
 BEGIN
     CREATE TABLE dbo.ClinicNotifications (
@@ -641,8 +681,8 @@ END;
 IF EXISTS (SELECT 1 FROM @ExpectedColumns e
     WHERE NOT EXISTS (SELECT 1 FROM sys.columns c WHERE c.object_id=OBJECT_ID(N'dbo.' + QUOTENAME(e.TableName)) AND c.name=e.ColumnName))
     THROW 50007, 'Verification du schema apres creation : objet manquant.', 1;
-IF (SELECT COUNT(*) FROM dbo.ClinicPoleRoles p JOIN @ExpectedPoleRoles e ON e.RoleName=p.RoleName AND e.PoleCode=p.PoleCode) <> 23
-    THROW 50008, 'Catalogue des 23 roles incomplet.', 1;
+IF (SELECT COUNT(*) FROM dbo.ClinicPoleRoles p JOIN @ExpectedPoleRoles e ON e.RoleName=p.RoleName AND e.PoleCode=p.PoleCode) <> 6
+    THROW 50008, 'Catalogue des six roles incomplet.', 1;
 COMMIT TRANSACTION;
 PRINT N'Migration des pôles terminée. Les données historiques sont conservées.';
 END TRY

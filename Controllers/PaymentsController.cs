@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Gestion_De_Clinique.Controllers;
 
-[Authorize(Roles = ClinicRoles.FinancialDirector + "," + ClinicRoles.Accountant + "," + ClinicRoles.BillingManager)]
+[Authorize(Roles = ClinicRoles.Accountant)]
 public sealed class PaymentsController(ClinicDbContext db) : Controller
 {
     public static readonly string[] Methods = ["Espèces", "Carte", "Virement", "Chèque", "Autre"];

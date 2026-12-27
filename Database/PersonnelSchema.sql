@@ -65,12 +65,6 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.Atten
         ON dbo.AttendanceRecords(StaffProfileId, AttendanceDate);
 GO
 
-DECLARE @AssistantRole nvarchar(256) = N'Assistant m' + NCHAR(233) + N'dical';
-IF NOT EXISTS (SELECT 1 FROM dbo.AspNetRoles WHERE NormalizedName = UPPER(@AssistantRole))
-    INSERT dbo.AspNetRoles (Id, Name, NormalizedName, ConcurrencyStamp)
-    VALUES (CONVERT(nvarchar(36), NEWID()), @AssistantRole, UPPER(@AssistantRole), CONVERT(nvarchar(36), NEWID()));
-GO
-
 IF NOT EXISTS (SELECT 1 FROM dbo.DatabaseMigrations WHERE Version = N'003_PersonnelSchema')
-    INSERT dbo.DatabaseMigrations (Version, Description) VALUES (N'003_PersonnelSchema', N'Staff profiles, assistant role and attendance records');
+    INSERT dbo.DatabaseMigrations (Version, Description) VALUES (N'003_PersonnelSchema', N'Staff profiles and attendance records');
 GO

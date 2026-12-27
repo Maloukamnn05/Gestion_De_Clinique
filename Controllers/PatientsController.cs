@@ -29,7 +29,9 @@ public sealed class PatientsController(ClinicDbContext db) : Controller
     public async Task<IActionResult> Details(int id)
     {
         var patient = await db.Patients.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id);
-        return patient is null ? NotFound() : RedirectToAction("Details", "MedicalRecords", new { patientId = id });
+        if (patient is null) return NotFound();
+        if (User.IsInRole(ClinicRoles.Secretary)) return RedirectToAction(nameof(Edit), new { id });
+        return RedirectToAction("Details", "MedicalRecords", new { patientId = id });
     }
 
     [Authorize(Roles = ClinicRoles.Secretary)]

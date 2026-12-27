@@ -8,17 +8,15 @@ Application web ASP.NET Core MVC, Entity Framework Core, ASP.NET Core Identity e
 
 ## Périmètre et organisation
 
-| Pôle / espace | Finalité |
-|---|---|
-| Administratif | Comptes, personnel, pointage, plannings et gardes |
-| Direction | Pilotage et indicateurs |
-| Médical | Consultations, dossiers, prescriptions, laboratoire, radiologie et bloc opératoire |
-| Soins | Hospitalisations, chambres et lits, urgences et assistance médicale |
-| Financier | Facturation, paiements et assurances |
-| Médico-technique | Pharmacie, équipements, fournisseurs et maintenance |
-| Espace patients | Accès utilisateur individuel ; réintégration du portail patient local à valider |
+| Service | Profils autorisés | Finalité |
+|---|---|---|
+| Administration et accueil | Administrateur, Secrétaire d'accueil | Comptes, personnel, pointage, équipements, patients et rendez-vous |
+| Direction | Directeur général | Pilotage et indicateurs agrégés |
+| Médecine | Médecin | Consultations, dossiers, prescriptions, laboratoire, radiologie et bloc opératoire |
+| Soins | Infirmière | Hospitalisations, chambres/lits, urgences et stock de pharmacie |
+| Finances | Comptable | Facturation, paiements, assurances et fournisseurs |
 
-La version intégrée cible **21 modules fonctionnels**, dont **13 modules métier complémentaires** : prescriptions, hospitalisations, chambres/lits, urgences, laboratoire, radiologie, pharmacie, bloc opératoire, équipements, fournisseurs, facturation/paiements, assurances et plannings. Le catalogue comporte **7 pôles et 23 rôles**. Notifications privées et profil utilisateur sont transversaux. L'application utilise exclusivement des données de démonstration fictives dans le cadre académique.
+La plateforme n'autorise que **six rôles internes dans cinq services**. Les 13 modules métier complémentaires sont conservés et réattribués. Les patients restent des dossiers métier, pas des comptes de connexion. Un compte porte une seule fonction. La direction consulte des indicateurs agrégés, sans modifier les dossiers médicaux. Le secrétariat gère les informations administratives et les rendez-vous ; les observations et diagnostics sont réservés aux soignants habilités.
 
 ## Architecture
 
@@ -60,7 +58,7 @@ Chaque branche dispose de son guide README détaillé (périmètre, chemins rée
 
 **Prérequis :** Visual Studio Community / SDK .NET 10, SQL Server, SSMS, Windows PowerShell 5.1 et Git.
 
-1. Cloner le dépôt ou récupérer la branche intégrée depuis Git. Préserver les changements non publiés : ne pas écraser une copie de travail contenant le portail patient ou les tâches locales.
+1. Cloner le dépôt ou récupérer la branche intégrée depuis Git. Préserver les changements non publiés et les données historiques : ne pas écraser une copie de travail locale. Le portail patient n’est plus un accès utilisateur autorisé.
 2. Ouvrir `Gestion_De_Clinique.slnx`. Vérifier l'instance SQL Server et la base `GestionCliniqueDb`.
 3. Pour **une base existante**, arrêter l'application puis suivre [le guide de migration locale](https://github.com/Maloukamnn05/Gestion_De_Clinique/blob/sprint-mvp-malak/Database/README.md). Ne pas relancer les scripts de démonstration ou réinitialiser la base.
    
@@ -81,20 +79,20 @@ Chaque branche dispose de son guide README détaillé (périmètre, chemins rée
    dotnet run
    ```
 
-   Chaque membre utilise sa propre instance et ses propres secrets. Les identifiants et mots de passe ne doivent jamais être ajoutés à Git. Les sections Bootstrap historiques (`AdminBootstrap`, `DoctorBootstrap`, `SecretaryBootstrap`, `MedicalAssistantBootstrap` et variantes) sont configurées localement si nécessaires. Après création de compte temporaire, vérifier le changement obligatoire de mot de passe.
+   Chaque membre utilise sa propre instance et ses propres secrets. Les identifiants et mots de passe ne doivent jamais être ajoutés à Git. Six sections Bootstrap optionnelles : `AdminBootstrap`, `DirectorBootstrap`, `SecretaryBootstrap`, `NurseBootstrap`, `DoctorBootstrap`, `AccountantBootstrap`. Configurer e-mail et mot de passe uniquement dans User Secrets; pour le personnel, fournir également FirstName, LastName, JoinedAt (AAAA-MM-JJ), ContractType et Specialty pour le médecin. Les variantes de démonstration historiques ne sont plus amorcées. L’administrateur peut créer les autres comptes via la plateforme. Après création de compte temporaire, vérifier le changement obligatoire de mot de passe.
 
 ## Validation et état de la refonte
 
-| Contrôle | Dernier résultat vérifié avant mise à jour documentaire |
+| Contrôle | État de la refonte à six profils |
 |---|---|
-| Vérifications structurelles des 7 pôles / 23 rôles / 17 tables | Réussies |
-| Compilation .NET Release | [Réussie](https://github.com/Maloukamnn05/Gestion_De_Clinique/actions/runs/51562082402) |
-| Migration SQL Server sur base jetable, exécutée deux fois | [Réussie](https://github.com/Maloukamnn05/Gestion_De_Clinique/actions/runs/51562082339) |
-| Migration sur SQL Server Windows de Malak | À exécuter après sauvegarde et diagnostic |
-| Recette visuelle et fonctionnelle de tous les profils | À effectuer sur l'application locale |
-| Rapprochement du portail patient local non publié | À vérifier avant la livraison |
+| Vérifications structurelles des 5 services / 6 rôles / 17 tables | Exécuter `python tests/check_poles.py` |
+| Compilation .NET Release | Vérifier le nouveau commit dans GitHub Actions |
+| Migration SQL Server sur base jetable, exécutée deux fois | Vérifier le nouveau commit dans GitHub Actions |
+| Migration sur SQL Server Windows | À exécuter après sauvegarde et diagnostic |
+| Recette visuelle, fonctionnelle et refus d'accès | À effectuer sur l'application locale |
 
-Résultats associés au commit de code `8943d77`, pas à une recette complète du poste Windows. Consulter les contrôles courants sur [GitHub Actions](https://github.com/Maloukamnn05/Gestion_De_Clinique/actions).
+La migration versionnée `20261227_SixRoles` est intégrée au script SQL rejouable existant. Elle réaffecte l'ancien rôle Secrétaire et Infirmier à leurs nouveaux libellés. Les anciens comptes incompatibles ou multi-rôles restent en base mais sont verrouillés et retirés des droits; aucun dossier patient ou historique n’est supprimé.
+
 
 ```powershell
 python tests/check_poles.py

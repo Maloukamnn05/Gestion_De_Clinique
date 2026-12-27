@@ -21,3 +21,19 @@ CREATE TABLE dbo.ServiceWorkItems (Id int PRIMARY KEY, Label nvarchar(50));
 INSERT dbo.ServiceWorkItems VALUES(1,N'Conserver');
 CREATE TABLE dbo.PatientAccessLinks (Id int PRIMARY KEY, Label nvarchar(50));
 INSERT dbo.PatientAccessLinks VALUES(1,N'Conserver');
+
+-- Legacy role fixture: equivalent secretary is migrated, unrelated and multi-role
+-- accounts are archived, valid administrator and doctor remain accessible.
+INSERT dbo.AspNetRoles(Id,Name,NormalizedName,ConcurrencyStamp)
+VALUES (N'ci-old-secretary',N'Secrétaire',N'SECRÉTAIRE',N'ci'),
+       (N'ci-old-nurse',N'Infirmier',N'INFIRMIER',N'ci'),
+       (N'ci-old-patient',N'Patient',N'PATIENT',N'ci'),
+       (N'ci-old-assistant',N'Assistant médical',N'ASSISTANT MÉDICAL',N'ci');
+INSERT dbo.AspNetUsers(Id,UserName,NormalizedUserName,Email,NormalizedEmail,EmailConfirmed,PhoneNumberConfirmed,TwoFactorEnabled,LockoutEnabled,AccessFailedCount,DisplayName,MustChangePassword,SecurityStamp)
+SELECT Id,Id,UPPER(Id),Id+N'@example.test',UPPER(Id)+N'@EXAMPLE.TEST',1,0,0,1,0,Id,0,N'old-stamp'
+FROM (VALUES(N'ci-secretary'),(N'ci-nurse'),(N'ci-patient'),(N'ci-assistant'),(N'ci-admin'),(N'ci-ambiguous')) x(Id);
+INSERT dbo.AspNetUserRoles(UserId,RoleId) VALUES
+    (N'ci-user-1',N'role-medecin'),(N'ci-admin',N'role-administrateur'),
+    (N'ci-secretary',N'ci-old-secretary'),(N'ci-nurse',N'ci-old-nurse'),
+    (N'ci-patient',N'ci-old-patient'),(N'ci-assistant',N'ci-old-assistant'),
+    (N'ci-ambiguous',N'role-medecin'),(N'ci-ambiguous',N'role-comptable');

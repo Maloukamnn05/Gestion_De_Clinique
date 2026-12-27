@@ -18,13 +18,18 @@ public sealed class StatisticsController(ClinicDbContext db) : Controller
         var direction = User.IsInRole(ClinicRoles.GeneralDirector);
         if (direction || ClinicRoles.HrRoles.Split(',').Any(User.IsInRole))
         {
-            rows.Add(new("Comptes utilisateurs", await db.Users.CountAsync()));
+            rows.Add(new("Comptes utilisateurs", await db.UserRoles.GroupBy(r => r.UserId).Where(g => g.Count() == 1).CountAsync()));
             rows.Add(new("Personnel actif", await db.StaffProfiles.CountAsync(p => p.IsActive)));
             rows.Add(new("Pôles", ClinicPoles.All.Length));
         }
         if (direction || User.IsInRole(ClinicRoles.Secretary))
             rows.Add(new("Rendez-vous", await db.Appointments.CountAsync()));
-        if (direction) rows.Add(new("Consultations", await db.Consultations.CountAsync()));
+        if (direction)
+        {
+            rows.Add(new("Patients", await db.Patients.CountAsync()));
+            rows.Add(new("Médecins actifs", await db.Doctors.CountAsync(d => d.IsActive)));
+            rows.Add(new("Consultations", await db.Consultations.CountAsync()));
+        }
         foreach (var module in OperationCatalog.All.Where(x => direction || x.CanRead(User)))
         {
             var method = typeof(StatisticsController).GetMethod(nameof(Count), BindingFlags.Instance | BindingFlags.NonPublic)!;

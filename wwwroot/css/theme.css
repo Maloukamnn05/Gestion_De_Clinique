@@ -372,3 +372,8 @@ body.auth-body { min-height: 100vh; background: #101729; }
 /* Pas de rôle présélectionné ni de mise en évidence au chargement initial */
 .profile-option { cursor: pointer; }
 .profile-option:not(.selected):not(:hover) { transform: none; }
+
+/* Six profils internes, répartis sur cinq services. */
+.service-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.service-options .profile-option { min-height: 108px; }
+@media (max-width: 560px) { .service-options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

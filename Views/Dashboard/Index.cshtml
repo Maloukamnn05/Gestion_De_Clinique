@@ -18,7 +18,7 @@
     <div class="col-12 col-xl-4"><section class="panel h-100"><h2 class="panel-title">Accès rapide</h2><div class="panel-subtitle mb-3">Les actions les plus utilisées</div>
         <div class="d-grid gap-2">
             @if (User.IsInRole(ClinicRoles.Secretary)) { <a asp-controller="Patients" asp-action="Create" class="quick-link"><span class="stat-symbol">◎</span><span><strong>Ajouter un patient</strong><small>Créer un dossier administratif</small></span><b>→</b></a><a asp-controller="Appointments" asp-action="Create" class="quick-link"><span class="stat-symbol gold">▦</span><span><strong>Planifier un rendez-vous</strong><small>Choisir patient, médecin et créneau</small></span><b>→</b></a> }
-            <a asp-controller="MedicalRecords" asp-action="Index" class="quick-link"><span class="stat-symbol blue">▤</span><span><strong>Consulter les dossiers</strong><small>Accès selon votre rôle</small></span><b>→</b></a>
+            @if (ClinicRoles.IsDoctor(User) || ClinicRoles.IsCare(User)) { <a asp-controller="MedicalRecords" asp-action="Index" class="quick-link"><span class="stat-symbol blue">▤</span><span><strong>Consulter les dossiers médicaux</strong><small>Accès selon votre rôle</small></span><b>→</b></a> }
         </div>
         <div class="privacy-note mt-4"><strong>Données protégées</strong><span>Les comptes et rôles contrôlent l’accès aux informations médicales. Utilisez uniquement des données fictives pour cette démonstration.</span></div>
     </section></div>

@@ -177,29 +177,20 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.AspNe
     CREATE INDEX IX_AspNetUserRoles_RoleId ON dbo.AspNetUserRoles(RoleId);
 GO
 
--- Seed only role names; use NCHAR to keep accents correct on sqlcmd clients
--- whose console code page is not UTF-8. User passwords are never seeded here.
-DECLARE @SecretaryName nvarchar(256) = N'Secr' + NCHAR(233) + N'taire';
-DECLARE @DoctorName nvarchar(256) = N'M' + NCHAR(233) + N'decin';
-DECLARE @SecretaryRoleId nvarchar(450) = N'role-secretaire';
-DECLARE @DoctorRoleId nvarchar(450) = N'role-medecin';
-DECLARE @AdminRoleId nvarchar(450) = N'role-administrateur';
-
-IF EXISTS (SELECT 1 FROM dbo.AspNetRoles WHERE Id = @SecretaryRoleId)
-    UPDATE dbo.AspNetRoles SET Name = @SecretaryName, NormalizedName = UPPER(@SecretaryName) WHERE Id = @SecretaryRoleId;
-ELSE
-    INSERT dbo.AspNetRoles (Id, Name, NormalizedName, ConcurrencyStamp)
-    VALUES (@SecretaryRoleId, @SecretaryName, UPPER(@SecretaryName), CONVERT(nvarchar(36), NEWID()));
-
-IF EXISTS (SELECT 1 FROM dbo.AspNetRoles WHERE Id = @DoctorRoleId)
-    UPDATE dbo.AspNetRoles SET Name = @DoctorName, NormalizedName = UPPER(@DoctorName) WHERE Id = @DoctorRoleId;
-ELSE
-    INSERT dbo.AspNetRoles (Id, Name, NormalizedName, ConcurrencyStamp)
-    VALUES (@DoctorRoleId, @DoctorName, UPPER(@DoctorName), CONVERT(nvarchar(36), NEWID()));
-
-IF NOT EXISTS (SELECT 1 FROM dbo.AspNetRoles WHERE Id = @AdminRoleId)
-    INSERT dbo.AspNetRoles (Id, Name, NormalizedName, ConcurrencyStamp)
-    VALUES (@AdminRoleId, N'Administrateur', N'ADMINISTRATEUR', CONVERT(nvarchar(36), NEWID()));
+-- Fresh installations seed the six supported roles. Existing role IDs are preserved.
+DECLARE @Roles TABLE (Id nvarchar(450), Name nvarchar(256));
+INSERT @Roles VALUES
+    (N'role-administrateur', N'Administrateur'),
+    (N'role-directeur-general', N'Directeur général'),
+    (N'role-secretaire-accueil', N'Secrétaire d''accueil'),
+    (N'role-infirmiere', N'Infirmière'),
+    (N'role-medecin', N'Médecin'),
+    (N'role-comptable', N'Comptable');
+INSERT dbo.AspNetRoles(Id, Name, NormalizedName, ConcurrencyStamp)
+SELECT Id, Name, UPPER(Name), CONVERT(nvarchar(36), NEWID())
+FROM @Roles r
+WHERE NOT EXISTS (SELECT 1 FROM dbo.AspNetRoles a WHERE a.NormalizedName=UPPER(r.Name))
+  AND NOT EXISTS (SELECT 1 FROM dbo.AspNetRoles a WHERE a.Id=r.Id);
 GO
 
 IF NOT EXISTS (SELECT 1 FROM dbo.DatabaseMigrations WHERE Version = N'002_IdentitySchema')

@@ -9,7 +9,7 @@ namespace Gestion_De_Clinique.Controllers;
 [Authorize]
 public sealed class PolesController(ClinicDbContext db) : Controller
 {
-    private bool Manage => User.IsInRole(ClinicRoles.Administrator) || User.IsInRole(ClinicRoles.AdministrativeDirector);
+    private bool Manage => User.IsInRole(ClinicRoles.Administrator);
     [HttpGet]
     public async Task<IActionResult> Index()
     {
@@ -23,6 +23,7 @@ public sealed class PolesController(ClinicDbContext db) : Controller
     public async Task<IActionResult> Update(string code, string? description)
     {
         if (!Manage) return Forbid();
+        if (!ClinicPoles.All.Any(p => p.Code == code)) return NotFound();
         var pole = await db.Set<ClinicPoleRecord>().FindAsync(code);
         if (pole is null) return NotFound();
         if (description?.Length > 500) return BadRequest();

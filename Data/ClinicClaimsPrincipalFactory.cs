@@ -13,6 +13,9 @@ public sealed class ClinicClaimsPrincipalFactory(
     protected override async Task<ClaimsIdentity> GenerateClaimsAsync(ClinicUser user)
     {
         var identity = await base.GenerateClaimsAsync(user);
+        foreach (var claim in identity.FindAll(identity.RoleClaimType).ToList()) identity.RemoveClaim(claim);
+        var roles = await userManager.GetRolesAsync(user);
+        if (ClinicRoles.HasSingleRole(roles)) identity.AddClaim(new Claim(identity.RoleClaimType, roles.Single()));
         identity.AddClaim(new Claim("MustChangePassword", user.MustChangePassword ? "true" : "false"));
         identity.AddClaim(new Claim("DisplayName", user.DisplayName));
         return identity;

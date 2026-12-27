@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Gestion_De_Clinique.Controllers;
 
 [Authorize(Roles = ClinicRoles.Administrator)]
-public sealed class UsersController(UserManager<ClinicUser> users, RoleManager<IdentityRole> roles, ClinicDbContext db) : Controller
+public sealed class UsersController(UserManager<ClinicUser> users, ClinicDbContext db) : Controller
 {
     public async Task<IActionResult> Index()
     {
@@ -36,6 +36,8 @@ public sealed class UsersController(UserManager<ClinicUser> users, RoleManager<I
         var model = new List<UserListItem>();
         foreach (var user in accounts)
         {
+            var assignedRoles = await users.GetRolesAsync(user);
+            if (!ClinicRoles.HasSingleRole(assignedRoles)) continue;
             model.Add(new UserListItem
             {
                 Id = user.Id,
@@ -43,16 +45,16 @@ public sealed class UsersController(UserManager<ClinicUser> users, RoleManager<I
                 Email = user.Email ?? string.Empty,
                 IsLocked = user.LockoutEnd.HasValue && user.LockoutEnd > DateTimeOffset.UtcNow,
                 MustChangePassword = user.MustChangePassword,
-                Roles = await users.GetRolesAsync(user)
+                Roles = assignedRoles
             });
         }
         return model;
     }
 
     [HttpGet]
-    public async Task<IActionResult> Create()
+    public IActionResult Create()
     {
-        ViewBag.Roles = await roles.Roles.Where(r => r.Name != ClinicRoles.Patient).Select(r => r.Name!).OrderBy(n => n).ToListAsync();
+        ViewBag.Roles = ClinicRoles.All;
         ViewBag.ContractTypes = ClinicContractTypes.All;
         return View(new UserCreateViewModel());
     }
@@ -61,13 +63,11 @@ public sealed class UsersController(UserManager<ClinicUser> users, RoleManager<I
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(UserCreateViewModel model)
     {
-        var availableRoles = await roles.Roles.Where(r => r.Name != ClinicRoles.Patient).Select(r => r.Name!).ToListAsync();
+        var availableRoles = ClinicRoles.All;
         ViewBag.Roles = availableRoles;
         ViewBag.ContractTypes = ClinicContractTypes.All;
-        if (!availableRoles.Contains(model.Role) || !ClinicPoles.All.Any(p => p.Code == model.Pole && p.Roles.Contains(model.Role)))
+        if (!availableRoles.Contains(model.Role) || !ClinicPoles.IsValidSelection(model.Pole, model.Role))
             ModelState.AddModelError(nameof(model.Role), "Sélectionnez un rôle valide.");
-        if (model.Role == ClinicRoles.Patient)
-            ModelState.AddModelError(nameof(model.Role), "Créez un accès patient depuis le portail patient de la version locale.");
         if (ClinicRoles.StaffRoles.Contains(model.Role))
         {
             if (model.JoinedAt > DateOnly.FromDateTime(DateTime.Today))
@@ -154,6 +154,7 @@ public sealed class UsersController(UserManager<ClinicUser> users, RoleManager<I
         var user = await users.FindByIdAsync(id);
         if (user is null)
             return NotFound();
+        if (!ClinicRoles.HasSingleRole(await users.GetRolesAsync(user))) return Forbid();
         if (user.Id == users.GetUserId(User))
         {
             TempData["Error"] = "Vous ne pouvez pas désactiver votre propre compte.";
@@ -162,7 +163,9 @@ public sealed class UsersController(UserManager<ClinicUser> users, RoleManager<I
 
         var isLocked = user.LockoutEnd.HasValue && user.LockoutEnd > DateTimeOffset.UtcNow;
         user.LockoutEnabled = true;
-        await users.SetLockoutEndDateAsync(user, isLocked ? null : DateTimeOffset.MaxValue);
+        var result = await users.SetLockoutEndDateAsync(user, isLocked ? null : DateTimeOffset.MaxValue);
+        if (!result.Succeeded) { TempData["Error"] = "Impossible de modifier l’accès."; return RedirectToAction(nameof(Index)); }
+        await users.UpdateSecurityStampAsync(user);
         TempData["Success"] = isLocked ? "Le compte a été réactivé." : "Le compte a été désactivé.";
         return RedirectToAction(nameof(Index));
     }

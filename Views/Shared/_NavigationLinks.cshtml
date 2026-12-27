@@ -22,7 +22,6 @@
         <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Patients" ? "active" : "")" asp-controller="Patients" asp-action="Index"><span class="side-icon">◎</span>Patients</a>
         <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Doctors" ? "active" : "")" asp-controller="Doctors" asp-action="Index"><span class="side-icon">✚</span>Annuaire des médecins</a>
         <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Appointments" ? "active" : "")" asp-controller="Appointments" asp-action="Index"><span class="side-icon">▦</span>Rendez-vous</a>
-        <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "MedicalRecords" ? "active" : "")" asp-controller="MedicalRecords" asp-action="Index"><span class="side-icon">▤</span>Dossiers médicaux</a>
     }
     @if (ClinicRoles.IsDoctor(User))
     {
@@ -34,17 +33,11 @@
     }
     @if (ClinicRoles.IsCare(User))
     {
-        <div class="side-nav-label">ESPACE ASSISTANT MÉDICAL</div>
+        <div class="side-nav-label">ESPACE INFIRMIER</div>
         <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Appointments" ? "active" : "")" asp-controller="Appointments" asp-action="Index"><span class="side-icon">▦</span>Rendez-vous</a>
         <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Patients" ? "active" : "")" asp-controller="Patients" asp-action="Index"><span class="side-icon">◎</span>Patients</a>
         <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "MedicalRecords" ? "active" : "")" asp-controller="MedicalRecords" asp-action="Index"><span class="side-icon">▤</span>Dossiers médicaux</a>
         <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Doctors" ? "active" : "")" asp-controller="Doctors" asp-action="Index"><span class="side-icon">✚</span>Annuaire médical</a>
-    }
-    @if (!User.IsInRole(ClinicRoles.Administrator) && ClinicRoles.HrRoles.Split(',').Any(User.IsInRole))
-    {
-        <div class="side-nav-label">DOSSIERS RH</div>
-        <a class="side-link" asp-controller="Personnel" asp-action="Index"><span class="side-icon">▤</span>Fiches du personnel</a>
-        <a class="side-link" asp-controller="Attendance" asp-action="Index"><span class="side-icon">◷</span>Pointage quotidien</a>
     }
     @foreach (var pole in ClinicPoles.All)
     {

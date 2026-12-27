@@ -57,6 +57,16 @@ app.UseRouting();
 app.UseAuthentication();
 app.Use(async (context, next) =>
 {
+    if (context.User.Identity?.IsAuthenticated == true)
+    {
+        var manager = context.RequestServices.GetRequiredService<UserManager<ClinicUser>>();
+        var user = await manager.GetUserAsync(context.User);
+        if (user is null || !ClinicRoles.HasSingleRole(await manager.GetRolesAsync(user)) || await manager.IsLockedOutAsync(user))
+        {
+            await context.RequestServices.GetRequiredService<SignInManager<ClinicUser>>().SignOutAsync();
+            context.User = new System.Security.Claims.ClaimsPrincipal(new System.Security.Claims.ClaimsIdentity());
+        }
+    }
     var mustChangePassword = context.User.HasClaim("MustChangePassword", "true");
     var isAllowedPasswordRoute = context.Request.Path.StartsWithSegments("/Account/ChangePassword")
         || context.Request.Path.StartsWithSegments("/Account/Logout");

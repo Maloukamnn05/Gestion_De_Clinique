@@ -13,6 +13,9 @@ public sealed class DashboardController(ClinicDbContext db) : Controller
         if (User.IsInRole(ClinicRoles.Administrator))
             return RedirectToAction("Index", "AdminDashboard");
 
+        if (User.IsInRole(ClinicRoles.GeneralDirector))
+            return RedirectToAction("Index", "Statistics");
+
         if (!ClinicRoles.IsDoctor(User) && !ClinicRoles.IsCare(User) && !User.IsInRole(ClinicRoles.Secretary))
             return View("Pole", OperationCatalog.All.Where(m => m.CanRead(User)).ToArray());
 
@@ -54,6 +57,6 @@ public sealed class DashboardController(ClinicDbContext db) : Controller
             return View("Doctor", model);
         if (isSecretary)
             return View("Secretary", model);
-        return View("MedicalAssistant", model);
+        return View("Nurse", model);
     }
 }

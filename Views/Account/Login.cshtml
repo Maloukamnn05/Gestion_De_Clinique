@@ -19,13 +19,13 @@
 
     <main class="login-stage-area">
         <section class="step-stage profile-step @(loginStep ? "" : "active")" id="poleStep" aria-labelledby="pole-title" aria-hidden="@(loginStep ? "true" : "false")">
-            <div class="step-progress"><span class="step-count">ÉTAPE 1 SUR 3</span><span class="step-track"><i></i></span><span class="step-name">Choix du pôle</span></div>
+            <div class="step-progress"><span class="step-count">ÉTAPE 1 SUR 3</span><span class="step-track"><i></i></span><span class="step-name">Choix du service</span></div>
             <div class="profile-card">
-                <div class="eyebrow">CHOIX DU PÔLE</div><h2 id="pole-title">Sélectionnez votre pôle</h2><p class="profile-intro">Choisissez le pôle auquel votre fonction est rattachée.</p>
-                <div class="profile-options" aria-label="Pôles disponibles">
+                <div class="eyebrow">CHOIX DU SERVICE</div><h2 id="pole-title">Sélectionnez votre service</h2><p class="profile-intro">Sélectionnez le service correspondant à votre fonction.</p>
+                <div class="profile-options service-options" aria-label="Services disponibles">
                     @foreach (var pole in ClinicPoles.All)
                     {
-                        <button type="button" class="profile-option" data-pole="@pole.Code"><span class="profile-icon" aria-hidden="true">@pole.Icon</span><strong>@pole.Name</strong><small>@pole.Roles.Length fonction(s)</small></button>
+                        <button type="button" class="profile-option" data-pole="@pole.Code"><span class="profile-icon" aria-hidden="true">@pole.Icon</span><strong>@pole.Name</strong><small>@pole.Roles.Length @(pole.Roles.Length == 1 ? "profil" : "profils")</small></button>
                     }
                 </div>
             </div>
@@ -46,7 +46,7 @@
                     </div>
                 }
                 <div class="profile-tip"><span class="profile-tip-icon">✓</span><span><strong>Accès selon votre fonction</strong><small>Les droits sont vérifiés à la connexion.</small></span></div>
-                <button type="button" class="back-to-profile" id="backToPole">← Retour au choix du pôle</button>
+                <button type="button" class="back-to-profile" id="backToPole">← Retour au choix du service</button>
             </div>
         </section>
 
@@ -60,6 +60,7 @@
                     <div asp-validation-summary="ModelOnly" class="validation-summary-errors mb-3"></div>
                     <input asp-for="SelectedPole" type="hidden" id="SelectedPole" />
                     <input asp-for="SelectedRole" type="hidden" id="SelectedRole" />
+                    <span asp-validation-for="SelectedRole" class="text-danger"></span>
                     <div class="selected-profile"><span aria-hidden="true">♙</span> Profil sélectionné : <strong id="selectedRoleLabel">@Model.SelectedRole</strong></div>
                     <div class="mb-3 login-field"><label asp-for="Email" class="form-label">Identifiant / Email</label><span class="field-icon" aria-hidden="true">♙</span><input asp-for="Email" class="form-control" autocomplete="username" placeholder="nom@clinique.ma" /></div>
                     <div class="mb-3 login-field"><label asp-for="Password" class="form-label">Mot de passe</label><span class="field-icon" aria-hidden="true">▣</span><input asp-for="Password" class="form-control" autocomplete="current-password" placeholder="Votre mot de passe" /><button type="button" class="password-toggle login-password-toggle" data-password-toggle="Password" aria-controls="Password" aria-pressed="false">Afficher</button></div>
